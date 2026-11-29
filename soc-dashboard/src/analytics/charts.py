@@ -100,7 +100,6 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 marker_color=category_colors[category],
                 visible=True,
                 hovertemplate=(
-                    "Начало периода: %{x|%d.%m.%Y}<br>"
                     f"{category}: %{{y}}<extra></extra>"
                 ),
             )
@@ -193,44 +192,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 ],
             }
         ],
-        margin={"t": 75},
-    )
-
-    return fig
-
-
-def verdict_distribution(df: pd.DataFrame):
-    if df.empty:
-        return px.bar(title="Нет данных")
-
-    grouped = (
-        df["verdict"]
-        .fillna("Не указано")
-        .astype(str)
-        .value_counts()
-        .rename_axis("verdict")
-        .reset_index(name="count")
-        .sort_values("count", ascending=True)
-    )
-
-    colors = get_plot_colors()
-
-    fig = px.bar(
-        grouped,
-        x="count",
-        y="verdict",
-        orientation="h",
-        color_discrete_sequence=[colors["default"]],
-        title="Распределение по вердиктам",
-        labels={
-            "verdict": "Вердикт",
-            "count": "Количество инцидентов",
-        },
-    )
-
-    fig.update_layout(
-        xaxis_title="Количество инцидентов",
-        yaxis_title="Вердикт",
+        margin={"t": 70},
     )
 
     return fig

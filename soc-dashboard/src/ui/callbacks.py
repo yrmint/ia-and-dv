@@ -4,7 +4,6 @@ from src.analytics.charts import (
     critical_incident_types,
     incidents_over_time,
     noisy_incident_types,
-    verdict_distribution,
 )
 from src.analytics.filters import apply_filters
 from src.analytics.metrics import calculate_metrics
@@ -132,7 +131,6 @@ def refresh_dashboard(state, var_name=None, var_value=None):
 
     days = 7 if state.selected_period == "7 дней" else 30
     state.time_chart = incidents_over_time(filtered, days=days)
-    state.verdict_chart = verdict_distribution(filtered)
     state.noise_chart = noisy_incident_types(filtered)
     state.criticality_chart = critical_incident_types(filtered)
 

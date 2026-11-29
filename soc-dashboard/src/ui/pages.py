@@ -103,8 +103,7 @@ with tgb.Page() as main_page:
             tgb.text("{metric_sla_rate} %", class_name="kpi-value")
 
     # Charts
-    with tgb.layout(columns="1", gap="0.75rem", columns__mobile="1"):
-        with tgb.part(class_name="chart-bottom-spacing"):
+    with tgb.layout(columns="1", gap="0.75rem", columns__mobile="1"), tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{time_chart}")
 
     with tgb.layout(columns="1 1", gap="0.75rem", columns__mobile="1"):
