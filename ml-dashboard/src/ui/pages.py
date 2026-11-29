@@ -96,13 +96,10 @@ with tgb.Page() as main_page:
             tgb.text("{metric_fp}", class_name="metric-value")
 
     # charts
-    with tgb.layout(columns="1", columns__mobile="1", gap="8px"), tgb.part():
-        tgb.chart(figure="{confusion_chart}")
-
     with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
         with tgb.part():
-            tgb.text("## Насколько уверенно модель оценивает инциденты?", mode="md")
-            tgb.chart(figure="{risk_chart}")
+            tgb.text("## Как модель классифицирует реальные и ложные инциденты?", mode="md")
+            tgb.chart(figure="{confusion_chart}")
         with tgb.part():
             tgb.text("## Соответствуют ли предсказанные вероятности реальной частоте инцидентов?",
                      mode="md")

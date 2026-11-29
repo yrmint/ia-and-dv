@@ -5,13 +5,13 @@ import plotly.graph_objects as go
 from src.analytics.metrics import calculate_metrics
 
 PLOT_TEMPLATE = "plotly_white"
-COLORS = {"default": "#959595", "red": "D64C4C", "orange": "#d6964c", "muted": "#64748B"}
+COLORS = {"default": "#959595", "red": "#D64C4C", "orange": "#ff983d", "muted": "#c4c4c4"}
 
 
 def _empty(title, message="Недостаточно данных для построения графика"):
     fig = go.Figure()
     fig.add_annotation(text=message, x=.5, y=.5, xref="paper", yref="paper",
-                       showarrow=False, font={"color": COLORS["muted"], "size": 13})
+                       showarrow=False, font={"color": COLORS["default"], "size": 13})
     fig.update_layout(title=title, template=PLOT_TEMPLATE, height=330,
                       margin={"l": 25, "r": 20, "t": 55, "b": 25})
     return fig
@@ -29,14 +29,45 @@ def build_charts(df, threshold):
     ev = m["evaluated"]
 
     if len(ev):
-        matrix = [[m["tn"], m["fp"]], [m["fn"], m["tp"]]]
+        matrix = [
+            [m["tn"], m["fp"]],
+            [m["fn"], m["tp"]],
+        ]
+
+        color_matrix = [
+            [0, 1],
+            [2, 3],
+        ]
+
+        colorscale = [
+            [0.0, COLORS["muted"]],
+            [0.2499, COLORS["muted"]],
+            [0.25, COLORS["orange"]],
+            [0.4999, COLORS["orange"]],
+            [0.5, COLORS["red"]],
+            [0.7499, COLORS["red"]],
+            [0.75, COLORS["muted"]],
+            [1.0, COLORS["muted"]],
+        ]
+
         confusion = go.Figure(data=go.Heatmap(
-            z=matrix, x=["Прогноз: не инцидент", "Прогноз: инцидент"],
+            z=color_matrix,
+            x=["Прогноз: не инцидент", "Прогноз: инцидент"],
             y=["Факт: не инцидент", "Факт: инцидент"],
-            text=matrix, texttemplate="%{text}", colorscale="Blues",
+            text=matrix,
+            texttemplate="%{text}",
+            colorscale=colorscale,
+            zmin=0,
+            zmax=3,
             showscale=False,
+            hovertemplate="Количество: %{text}<extra></extra>",
         ))
-        confusion = _style(confusion, "Совпадение прогноза с фактической меткой")
+
+        confusion = _style(
+            confusion,
+            "Совпадение прогноза с фактической меткой",
+            height=450
+        )
     else:
         confusion = _empty("Совпадение прогноза с фактической меткой")
 
