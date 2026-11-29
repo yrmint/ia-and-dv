@@ -110,3 +110,6 @@ with tgb.Page() as main_page:
             tgb.chart(figure="{threshold_errors_chart}")
 
 
+
+    with tgb.part(lass_name="chart-bottom-spacing"):
+        tgb.chart(figure="{missed_incidents_chart}")

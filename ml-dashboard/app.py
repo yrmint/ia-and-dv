@@ -53,6 +53,7 @@ threshold_errors_chart = threshold_charts["errors"]
 confusion_chart = charts["confusion"]
 risk_chart = charts["risk"]
 calibration_chart = calibration_curve(predictions)
+missed_incidents_chart = charts["missed_incidents"]
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
 gui.run(title=APP_TITLE, use_reloader=False, port=5002)
