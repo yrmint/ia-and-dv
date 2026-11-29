@@ -1,5 +1,6 @@
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 from src.ui.plot_styles import get_plot_colors
 
 
@@ -37,41 +38,106 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         freq=f"{days}D",
     )
 
-    grouped = (
-        grouped.set_index("period_start")
+    # Классифицируем вердикты. Неизвестные и пустые значения относятся к категории «Прочие».
+    verdict_col = "Вердикт" if "Вердикт" in data.columns else "verdict"
+    if verdict_col in data.columns:
+        verdict = data[verdict_col].fillna("").astype(str).str.strip().str.casefold()
+    else:
+        verdict = pd.Series("", index=data.index, dtype="object")
+
+    data["verdict_category"] = verdict.map(
+        {
+            "решён": "True Positive (TP)",
+            "false positive": "False Positive (FP)",
+        }
+    ).fillna("Прочие")
+
+    categories = ["True Positive (TP)", "False Positive (FP)", "Прочие"]
+    verdict_counts = (
+        data.groupby(["period_start", "verdict_category"])
+        .size()
+        .unstack(fill_value=0)
+        .reindex(index=period_range, columns=categories, fill_value=0)
+    )
+
+    total_counts = (
+        data.groupby("period_start")
+        .size()
         .reindex(period_range, fill_value=0)
-        .rename_axis("period_start")
-        .reset_index()
     )
 
-    max_incidents = grouped["incidents"].max()
+    # Считаем нарушения SLA как абсолютное количество инцидентов в периоде.
+    sla_col = "SLA просрочен (взятие в работу)"
+    if sla_col in data.columns:
+        sla_values = data[sla_col].astype("string").str.strip().str.casefold()
+        sla_violated = sla_values.isin({"true", "1", "yes", "да"})
+        sla_counts = (
+            data.loc[sla_violated]
+            .groupby("period_start")
+            .size()
+            .reindex(period_range, fill_value=0)
+        )
+    else:
+        sla_counts = pd.Series(0, index=period_range, dtype="int64")
+
     colors = get_plot_colors()
+    category_colors = {
+        "False Positive (FP)": colors["blue"],
+        "True Positive (TP)": colors["green"],
+        "Прочие": colors["default"],
+    }
 
-    grouped["color"] = colors["default"]
-    if max_incidents > 0:
-        grouped.loc[
-            grouped["incidents"] == max_incidents,
-            "color",
-        ] = colors["red"]
+    fig = go.Figure()
 
-    fig = px.bar(
-        grouped,
-        x="period_start",
-        y="incidents",
-        color="color",
-        color_discrete_map={
-            colors["default"]: colors["default"],
-            colors["red"]: colors["red"],
-        },
-        title=f"Количество инцидентов за каждые {days} дней",
-        labels={
-            "period_start": "Начало периода",
-            "incidents": "Количество инцидентов",
-        },
-        hover_data={"color": False},
+    # Режим 1: состав инцидентов по вердиктам (столбцы с накоплением).
+    for category in categories:
+        fig.add_trace(
+            go.Bar(
+                x=period_range,
+                y=verdict_counts[category],
+                name=category,
+                marker_color=category_colors[category],
+                visible=True,
+                hovertemplate=(
+                    "Начало периода: %{x|%d.%m.%Y}<br>"
+                    f"{category}: %{{y}}<extra></extra>"
+                ),
+            )
+        )
+
+    # Режим 2: общее число инцидентов и число нарушений SLA.
+    fig.add_trace(
+        go.Bar(
+            x=period_range,
+            y=total_counts,
+            name="Все инциденты",
+            marker_color=colors["default"],
+            visible=False,
+            hovertemplate=(
+                "Начало периода: %{x|%d.%m.%Y}<br>"
+                "Все инциденты: %{y}<extra></extra>"
+            ),
+        )
     )
+    fig.add_trace(
+        go.Bar(
+            x=period_range,
+            y=sla_counts,
+            name="Нарушения SLA",
+            marker_color=colors["red"],
+            visible=False,
+            hovertemplate=(
+                "Начало периода: %{x|%d.%m.%Y}<br>"
+                "Нарушения SLA: %{y}<extra></extra>"
+            ),
+        )
+    )
+
+    title_by_verdict = f"Количество инцидентов по вердиктам за каждые {days} дней"
+    title_incidents_sla = f"Инциденты и нарушения SLA за каждые {days} дней"
 
     fig.update_layout(
+        title=title_by_verdict,
         xaxis={
             "type": "date",
             "tickformatstops": [
@@ -80,19 +146,53 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 {"dtickrange": ["M12", None], "value": "%Y"},
             ],
         },
-    )
-
-    fig.update_traces(
-        hovertemplate=(
-            "Начало периода: %{x|%d.%m.%Y}<br>Количество инцидентов: %{y}<extra></extra>"
-        )
-    )
-
-    fig.update_layout(
         xaxis_title="Период",
         yaxis_title="Количество инцидентов",
-        showlegend=False,
+        barmode="stack",
         hovermode="x",
+        showlegend=True,
+        legend_title_text="Вердикт",
+        updatemenus=[
+            {
+                "type": "buttons",
+                "direction": "right",
+                "active": 0,
+                "showactive": False,
+                "x": 1,
+                "xanchor": "right",
+                "y": 1.18,
+                "yanchor": "top",
+                "buttons": [
+                    {
+                        "label": "FP / TP / Прочие",
+                        "method": "update",
+                        "args": [
+                            {"visible": [True, True, True, False, False]},
+                            {
+                                "title": title_by_verdict,
+                                "barmode": "stack",
+                                "yaxis": {"title": "Количество инцидентов"},
+                                "legend": {"title": {"text": "Вердикт"}},
+                            },
+                        ],
+                    },
+                    {
+                        "label": "Инциденты / SLA",
+                        "method": "update",
+                        "args": [
+                            {"visible": [False, False, False, True, True]},
+                            {
+                                "title": title_incidents_sla,
+                                "barmode": "group",
+                                "yaxis": {"title": "Количество инцидентов"},
+                                "legend": {"title": {"text": "Показатель"}},
+                            },
+                        ],
+                    },
+                ],
+            }
+        ],
+        margin={"t": 110},
     )
 
     return fig

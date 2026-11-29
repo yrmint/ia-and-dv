@@ -25,4 +25,5 @@ def get_plot_colors():
         "red": get_variable("--plot-color-red"),
         "orange": get_variable("--plot-color-orange"),
         "blue": get_variable("--plot-color-blue"),
+        "green": get_variable("--plot-color-green"),
     }
