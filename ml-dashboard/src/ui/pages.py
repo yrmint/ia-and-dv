@@ -81,30 +81,30 @@ with tgb.Page() as main_page:
                 tgb.button("Сбросить", on_action=reset_filters,)
 
     # metrics
-    with tgb.part("card"), tgb.layout(columns="1 1 1 1"):
-        with tgb.part():
-            tgb.text("**Всего обработано**", mode="md")
+    with tgb.part("card", class_name="kpi-row"), tgb.layout(columns="1 1 1 1"):
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**Всего обработано**", mode="md", class_name="kpi-label")
             tgb.text("{metric_total}", class_name="metric-value")
-        with tgb.part():
-            tgb.text("**С валидными метками**", mode="md")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**С валидными метками**", mode="md", class_name="kpi-label")
             tgb.text("{metric_labeled}", class_name="metric-value")
-        with tgb.part():
-            tgb.text("**Пропущено реальных инцидентов**", mode="md")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**Пропущено реальных инцидентов**", mode="md", class_name="kpi-label")
             tgb.text("{metric_fn}", class_name="metric-value metric-danger")
-        with tgb.part():
-            tgb.text("**Ложные тревоги**", mode="md")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**Ложные тревоги**", mode="md", class_name="kpi-label")
             tgb.text("{metric_fp}", class_name="metric-value")
 
     # threshold analysis
     with tgb.layout(columns="1 1", columns__mobile="1"):
-        with tgb.part():
+        with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{threshold_quality_chart}")
-        with tgb.part():
+        with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{threshold_errors_chart}")
 
     # charts
     with tgb.layout(columns="1 1", columns__mobile="1"):
-        with tgb.part():
+        with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{confusion_chart}")
-        with tgb.part():
+        with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{risk_chart}")
