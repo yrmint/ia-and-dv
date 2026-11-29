@@ -1,4 +1,3 @@
-
 from src.analytics.charts import build_charts
 from src.analytics.filters import apply_filters
 from src.analytics.metrics import calculate_metrics

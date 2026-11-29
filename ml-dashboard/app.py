@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from config import APP_TITLE
-from src.analytics.charts import build_charts
+from src.analytics.charts import build_charts, calibration_curve
 from src.analytics.metrics import calculate_metrics
 from src.analytics.thresholds import build_threshold_charts
 from src.data.loader import load_data
@@ -17,11 +17,13 @@ selected_criticalities = []
 selected_sources = []
 criticality_options = (
     sorted(predictions["Критичность"].dropna().astype(str).unique().tolist())
-    if "Критичность" in predictions.columns else []
+    if "Критичность" in predictions.columns
+    else []
 )
 source_options = (
     sorted(predictions["Источник инцидента"].dropna().astype(str).unique().tolist())
-    if "Источник инцидента" in predictions.columns else []
+    if "Источник инцидента" in predictions.columns
+    else []
 )
 
 filters_open = False
@@ -50,7 +52,8 @@ threshold_quality_chart = threshold_charts["quality"]
 threshold_errors_chart = threshold_charts["errors"]
 confusion_chart = charts["confusion"]
 risk_chart = charts["risk"]
+calibration_chart = calibration_curve(predictions)
 missed_incidents_chart = charts["missed_incidents"]
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
-gui.run(title=APP_TITLE, use_reloader=False)
+gui.run(title=APP_TITLE, use_reloader=False, port=5002)

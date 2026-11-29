@@ -31,16 +31,10 @@ verdict_options = [
     "Решён",
     "Не решён",
     "Закрыт по совокупности инцидентов",
-    "Закрыт из родительской атаки"
+    "Закрыт из родительской атаки",
 ]
 
-criticality_options = [
-    "Критическая",
-    "Высокая",
-    "Средняя",
-    "Низкая",
-    "Отсутствует"
-]
+criticality_options = ["Критическая", "Высокая", "Средняя", "Низкая", "Отсутствует"]
 
 current_date = data["Дата закрытия (факт)"].max().strftime("%d.%m.%Y %H:%M:%S")
 
@@ -80,7 +74,7 @@ if __name__ == "__main__":
     )
     gui.run(
         title=APP_TITLE,
-        port=5000,
+        port=5001,
         dark_mode=True,
         light_theme=LIGHT_THEME,
         dark_theme=DARK_THEME,

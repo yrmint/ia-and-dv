@@ -3,43 +3,26 @@ import taipy.gui.builder as tgb
 from src.ui.callbacks import refresh_dashboard, reset_filters, toggle_filters
 
 with tgb.Page() as main_page:
-    with tgb.layout(
-        columns="1 auto",
-        class_name="dashboard-header"
-    ):
-        with tgb.layout(
-                columns="auto auto",
-                class_name="dashboard-title-group"
-        ):
+    with tgb.layout(columns="1 auto", class_name="dashboard-header"):
+        with tgb.layout(columns="auto auto", class_name="dashboard-title-group"):
             tgb.text("# Качество ML-инференса SOC", mode="md")
-            tgb.text("{current_date}", class_name="current-date")
+            tgb.text("{current_date}", class_name="text-secondary")
 
-        with tgb.layout(
-                columns="auto auto",
-                class_name="title-buttons-group"
-        ):
-            tgb.button(
-                "Фильтры",
-                on_action=toggle_filters,
-                class_name="relative nolabel"
-            )
-            tgb.toggle(
-                theme=True,
-                class_name="relative nolabel theme-toggle"
-            )
+        with tgb.layout(columns="auto auto", class_name="title-buttons-group"):
+            tgb.button("Фильтры", on_action=toggle_filters, class_name="relative nolabel")
+            tgb.toggle(theme=True, class_name="relative nolabel theme-toggle")
 
     # sliding out filters panel
-    with tgb.pane(open="{filters_open}"):   # noqa: SIM117
+    with tgb.pane(open="{filters_open}"):  # noqa: SIM117
         with tgb.layout(columns="1", class_name="filters-content", gap="16px"):
-
             tgb.text("## Фильтры", mode="md")
 
             with tgb.layout(columns="4 1 4", gap="6px"):
                 tgb.date("{date_from}", label="От")
 
                 with tgb.layout(
-                        columns="1",
-                        class_name="dash-container",
+                    columns="1",
+                    class_name="dash-container",
                 ):
                     tgb.text("—", class_name="dash-text")
 
@@ -77,37 +60,56 @@ with tgb.Page() as main_page:
                 tgb.text("Текущий порог: {prediction_threshold}")
 
             with tgb.layout("1 1", gap="10px"):
-                tgb.button("Применить", on_action=refresh_dashboard,)
-                tgb.button("Сбросить", on_action=reset_filters,)
+                tgb.button(
+                    "Применить",
+                    on_action=refresh_dashboard,
+                )
+                tgb.button(
+                    "Сбросить",
+                    on_action=reset_filters,
+                )
 
     # metrics
-    with tgb.part("card"), tgb.layout(columns="1 1 1 1"):
-        with tgb.part():
-            tgb.text("**Всего обработано**", mode="md")
+    with tgb.part("card", class_name="kpi-row"), tgb.layout(columns="1 1 1 1"):
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**Всего обработано**", mode="md", class_name="kpi-label")
             tgb.text("{metric_total}", class_name="metric-value")
-        with tgb.part():
-            tgb.text("**С валидными метками**", mode="md")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**С валидными метками**", mode="md", class_name="kpi-label")
             tgb.text("{metric_labeled}", class_name="metric-value")
-        with tgb.part():
-            tgb.text("**Пропущено реальных инцидентов**", mode="md")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**Пропущено реальных инцидентов**", mode="md", class_name="kpi-label")
             tgb.text("{metric_fn}", class_name="metric-value metric-danger")
-        with tgb.part():
-            tgb.text("**Ложные тревоги**", mode="md")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("**Ложные тревоги**", mode="md", class_name="kpi-label")
             tgb.text("{metric_fp}", class_name="metric-value")
 
+    # charts
+    with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
+        with tgb.part(class_name="chart-bottom-spacing"):
+            tgb.text("## Как модель классифицирует реальные и ложные инциденты?", mode="md")
+            tgb.chart(figure="{confusion_chart}")
+        with tgb.part(class_name="chart-bottom-spacing"):
+            tgb.text("## Соответствуют ли предсказанные вероятности реальной частоте инцидентов?",
+                     mode="md")
+            tgb.chart(figure="{calibration_chart}")
+            tgb.text("Точка на диагонали — прогноз соответствует реальной частоте.",
+                     class_name="text-secondary")
+            tgb.text("Точка выше диагонали — модель недооценивает вероятность инцидента.",
+                     class_name="text-secondary")
+            tgb.text("Точка ниже диагонали — модель переоценивает вероятность инцидента.",
+                     class_name="text-secondary")
+
     # threshold analysis
-    with tgb.layout(columns="1 1", columns__mobile="1"):
-        with tgb.part():
+    tgb.text("## Как выбрать порог предсказания?",
+             mode="md",)
+    with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
+        with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{threshold_quality_chart}")
-        with tgb.part():
+        with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{threshold_errors_chart}")
 
-    # charts
-    with tgb.layout(columns="1 1", columns__mobile="1"):
-        with tgb.part():
-            tgb.chart(figure="{confusion_chart}")
-        with tgb.part():
-            tgb.chart(figure="{risk_chart}")
-
-    with tgb.part():
+    tgb.text("## Какие категории инцидентов модель пропускает чаще всего? ",
+             mode="md",)
+    with tgb.part(lass_name="chart-bottom-spacing"):
         tgb.chart(figure="{missed_incidents_chart}")

@@ -10,16 +10,12 @@ from src.ui.callbacks import (
 )
 
 with tgb.Page() as main_page:
-
     # Header
     with tgb.layout(
-            columns="1 auto",
-            class_name="dashboard-header",
+        columns="1 auto",
+        class_name="dashboard-header",
     ):
-        with tgb.layout(
-                columns="auto auto",
-                class_name="dashboard-title-group",
-        ):
+        with tgb.layout(columns="auto auto", class_name="dashboard-title-group"):
             tgb.text("# Инциденты SOC", mode="md")
             tgb.text("{current_date}", class_name="current-date")
 
@@ -27,21 +23,27 @@ with tgb.Page() as main_page:
             columns="auto auto",
             class_name="title-buttons-group",
         ):
+            tgb.toggle(
+                "{selected_period}",
+                lov=["7 дней", "30 дней"],
+                on_change=on_period_change,
+            )
+
             tgb.button(
                 "Фильтры",
                 on_action=toggle_filters,
                 class_name="relative nolabel",
             )
+
             tgb.toggle(
                 theme=True,
                 class_name="relative nolabel theme-toggle",
             )
 
     # Filters slider
-    with tgb.pane(open="{filters_open}"):   # noqa: SIM117
+    with tgb.pane(open="{filters_open}"):  # noqa: SIM117
         with tgb.layout(columns="1", class_name="filters-content", gap="16px"):
-
-            tgb.text("## Фильтры", mode="md")
+            tgb.text("## Фильтры", mode="md", class_name="filters-button")
 
             # Dates
             with tgb.layout(columns="4 1 4", gap="6px"):
@@ -69,69 +71,71 @@ with tgb.Page() as main_page:
 
             # Buttons
             with tgb.layout("1 1", gap="10px"):
-                tgb.button("Применить", on_action=refresh_dashboard,)
-                tgb.button("Сбросить", on_action=reset_filters,)
+                tgb.button(
+                    "Применить",
+                    on_action=refresh_dashboard,
+                )
+                tgb.button(
+                    "Сбросить",
+                    on_action=reset_filters,
+                )
 
     # KPI metrics
     with tgb.layout(
-        columns="1 1 1 1 1 1",
-        gap="1rem",
+        columns="1 1 1 1",
+        gap="0.75rem",
         class_name="kpi-row",
-        ):
+    ):
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("Всего", class_name="kpi-label")
+            tgb.text("{metric_total}", class_name="kpi-value")
 
-            with tgb.part(class_name="kpi-card"):
-                tgb.text("Всего", class_name="kpi-label")
-                tgb.text("{metric_total}", class_name="kpi-value")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("В очереди", class_name="kpi-label")
+            tgb.text("{metric_open}", class_name="kpi-value")
 
-            with tgb.part(class_name="kpi-card"):
-                tgb.text("В очереди", class_name="kpi-label")
-                tgb.text("{metric_open}", class_name="kpi-value")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("Критических", class_name="kpi-label")
+            tgb.text("{metric_critical}", class_name="kpi-value metric-critical")
 
-            with tgb.part(class_name="kpi-card"):
-                tgb.text("Критических", class_name="kpi-label")
-                tgb.text("{metric_critical}", class_name="kpi-value metric-critical")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("Нарушения SLA", class_name="kpi-label")
+            tgb.text("{metric_sla_rate} %", class_name="kpi-value")
 
-            with tgb.part(class_name="kpi-card"):
-                tgb.text("Нарушения SLA", class_name="kpi-label")
-                tgb.text("{metric_sla_rate} %", class_name="kpi-value")
+    with tgb.layout(
+        columns="1 1",
+        gap="0.75rem",
+        class_name="kpi-row",
+    ):
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("Ср. время взятия", class_name="kpi-label")
+            tgb.text("{metric_avg_take}", class_name="kpi-value")
 
-            with tgb.part(class_name="kpi-card"):
-                tgb.text("Ср. время взятия", class_name="kpi-label")
-                tgb.text("{metric_avg_take}", class_name="kpi-value")
+        with tgb.part(class_name="kpi-card"):
+            tgb.text("Ср. время решения", class_name="kpi-label")
+            tgb.text("{metric_avg_resolve}", class_name="kpi-value")
 
-            with tgb.part(class_name="kpi-card"):
-                tgb.text("Ср. время решения", class_name="kpi-label")
-                tgb.text("{metric_avg_resolve}", class_name="kpi-value")
-
-
-    tgb.text("## Аналитика", mode="md")
-    tgb.toggle(
-        "{selected_period}",
-        lov=["7 дней", "30 дней"],
-        on_change=on_period_change,
-    )
-
-    with tgb.layout(columns="1 1", gap="1rem"):
+    # Charts
+    with tgb.layout(columns="1 1", gap="1rem", columns__mobile="1"):
         with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{time_chart}")
 
         with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{sla_chart}")
 
-    with tgb.layout(columns="1 1", gap="1rem"):
-            with tgb.part(class_name="chart-bottom-spacing"):
-                tgb.chart(figure="{noise_chart}")
+    with tgb.layout(columns="1 1", gap="1rem", columns__mobile="1"):
+        with tgb.part(class_name="chart-bottom-spacing"):
+            tgb.chart(figure="{noise_chart}")
 
-            with tgb.part(class_name="chart-bottom-spacing"):
-                tgb.chart(figure="{criticality_chart}")
+        with tgb.part(class_name="chart-bottom-spacing"):
+            tgb.chart(figure="{criticality_chart}")
 
     with tgb.layout(columns="1"), tgb.part(class_name="chart-bottom-spacing"):
-            tgb.chart(figure="{resolve_time_chart}")
+        tgb.chart(figure="{resolve_time_chart}")
 
+    # Очередь
     tgb.text("## Очередь инцидентов", mode="md")
-    tgb.text(
-        "Нажмите на строку, чтобы открыть подробности карточки."
-    )
+    tgb.text("Нажмите на строку, чтобы открыть подробности карточки.")
 
     tgb.table(
         "{queue}",
@@ -148,9 +152,9 @@ with tgb.Page() as main_page:
     )
 
     with tgb.dialog(
-            "{details_open}",
-            title="Карточка инцидента",
-            on_action=close_details,
+        "{details_open}",
+        title="Карточка инцидента",
+        on_action=close_details,
     ):
         tgb.text(
             "{details_text}",

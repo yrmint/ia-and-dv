@@ -21,14 +21,14 @@
     gap: 16px;
 }
 
-.dashboard-title-group .current-date {
+.dashboard-title-group .text-secondary {
     position: relative;
     top: 5px;
     font-size: 14px;
     white-space: nowrap;
 }
 
-.current-date, .page-subtitle, .chart-note, .footnote {
+.text-secondary, .page-subtitle, .chart-note, .footnote {
     color: var(--soc-muted);
 }
 
@@ -51,10 +51,6 @@
 }
 
 /* metrics */
-.metric-block {
-    padding: 0.2rem 0.2rem;
-}
-
 .metric-value {
     font-size: 1.8rem;
     font-weight: 700;
@@ -63,4 +59,55 @@
 
 .metric-danger {
     color: var(--soc-red);
+}
+
+.metrics-card {
+    margin-bottom: 8px;
+}
+
+.kpi-row {
+    margin-bottom: 1rem;
+}
+
+.kpi-card {
+    background: var(--color-paper);
+    border: 1px solid var(--color-paper-border);
+    border-radius: 10px;
+
+    padding: 0.9rem 1rem;
+    min-height: 84px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.kpi-label {
+    font-size: 1rem;
+    line-height: 1.4;
+
+    color: var(--text-secondary);
+
+    margin-bottom: 0.35rem;
+    opacity: 1;
+}
+
+/* Chart panels */
+.chart-bottom-spacing {
+	min-width: 0;
+	width: 100%;
+    margin-bottom: 0.75rem;
+}
+
+/* Responsive typography */
+@media (max-width: 900px) {
+    .metric-value {
+        font-size: 1.45rem;
+    }
+
+    .kpi-label {
+        font-size: 0.85rem;
+    }
 }
