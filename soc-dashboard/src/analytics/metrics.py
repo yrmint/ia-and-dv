@@ -23,6 +23,7 @@ def _format_duration(seconds: float | None) -> str:
 
     return " ".join(parts)
 
+
 def calculate_metrics(df: pd.DataFrame) -> dict:
     if df.empty:
         return {
@@ -44,15 +45,16 @@ def calculate_metrics(df: pd.DataFrame) -> dict:
     # SLA
     sla_col = "SLA просрочен (взятие в работу)"
     if sla_col in df.columns:
-        sla = df[sla_col].map({
-            True: True, False: False,
-            "True": True, "False": False,
-        })
-        known_sla = sla.dropna()
-        sla_rate = (
-            known_sla.sum() / len(known_sla) * 100
-            if len(known_sla) > 0 else 0.0
+        sla = df[sla_col].map(
+            {
+                True: True,
+                False: False,
+                "True": True,
+                "False": False,
+            }
         )
+        known_sla = sla.dropna()
+        sla_rate = known_sla.sum() / len(known_sla) * 100 if len(known_sla) > 0 else 0.0
     else:
         sla_rate = 0.0
 
@@ -66,7 +68,7 @@ def calculate_metrics(df: pd.DataFrame) -> dict:
 
     resolve_col = "Время решения"
     if resolve_col in df.columns:
-        resolve_seconds = (df[resolve_col].where(df[resolve_col].notna()).div(1_000_000))
+        resolve_seconds = df[resolve_col].where(df[resolve_col].notna()).div(1_000_000)
         resolve_seconds = resolve_seconds[resolve_seconds.between(0, 1580469396.7492, "right")]
         avg_resolve = resolve_seconds.mean()
         median_resolve = resolve_seconds.median()

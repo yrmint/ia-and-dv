@@ -17,11 +17,13 @@ selected_criticalities = []
 selected_sources = []
 criticality_options = (
     sorted(predictions["Критичность"].dropna().astype(str).unique().tolist())
-    if "Критичность" in predictions.columns else []
+    if "Критичность" in predictions.columns
+    else []
 )
 source_options = (
     sorted(predictions["Источник инцидента"].dropna().astype(str).unique().tolist())
-    if "Источник инцидента" in predictions.columns else []
+    if "Источник инцидента" in predictions.columns
+    else []
 )
 
 filters_open = False
