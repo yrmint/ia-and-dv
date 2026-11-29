@@ -4,8 +4,6 @@ from src.analytics.charts import (
     critical_incident_types,
     incidents_over_time,
     noisy_incident_types,
-    resolution_time_by_type,
-    sla_violations_over_time,
     verdict_distribution,
 )
 from src.analytics.filters import apply_filters
@@ -106,7 +104,6 @@ def on_period_change(state, var_name, value):
     )
 
     state.time_chart = incidents_over_time(filtered, days=days)
-    state.sla_chart = sla_violations_over_time(filtered, days=days)
 
 
 def toggle_filters(state):
@@ -135,11 +132,9 @@ def refresh_dashboard(state, var_name=None, var_value=None):
 
     days = 7 if state.selected_period == "7 дней" else 30
     state.time_chart = incidents_over_time(filtered, days=days)
-    state.sla_chart = sla_violations_over_time(filtered, days=days)
     state.verdict_chart = verdict_distribution(filtered)
     state.noise_chart = noisy_incident_types(filtered)
     state.criticality_chart = critical_incident_types(filtered)
-    state.resolve_time_chart = resolution_time_by_type(filtered)
 
     state.queue = filtered.reset_index(drop=True)
 

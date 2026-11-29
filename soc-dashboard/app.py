@@ -3,8 +3,6 @@ from src.analytics.charts import (
     critical_incident_types,
     incidents_over_time,
     noisy_incident_types,
-    resolution_time_by_type,
-    sla_violations_over_time,
     verdict_distribution,
 )
 from src.analytics.metrics import calculate_metrics
@@ -60,11 +58,9 @@ metric_median_resolve = metrics["median_resolve_time"]
 
 # plots
 time_chart = incidents_over_time(data)
-sla_chart = sla_violations_over_time(data)
 verdict_chart = verdict_distribution(data)
 noise_chart = noisy_incident_types(data)
 criticality_chart = critical_incident_types(data)
-resolve_time_chart = resolution_time_by_type(data)
 
 
 if __name__ == "__main__":
