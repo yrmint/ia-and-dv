@@ -80,7 +80,7 @@ if __name__ == "__main__":
     )
     gui.run(
         title=APP_TITLE,
-        port=5000,
+        port=5001,
         dark_mode=True,
         light_theme=LIGHT_THEME,
         dark_theme=DARK_THEME,

@@ -69,14 +69,31 @@ uv sync
 
 Разместите файл с данными в папку data/
 
-### 4. Запуск 
+### 4. Запуск
+
+После запуска дашборд доступен на [localhost](http://localhost:5001/)
+
+#### 4.1 - Анализ карточек SOC
 
 ```commandline
-cd soc-dashboard
-uv run python -m app
+uv run --directory soc-dashboard python -m app
 ```
 
-После запуска дашборд доступен на [localhost](http://localhost:5000/)
+#### 4.2 - Анализ инференса модели
+
+```commandline
+uv run --directory ml-dashboard python -m app
+```
+
+После запуска дашборд доступен на [localhost](http://localhost:5002/)
+
+#### 4.3 - Анализ SHAP (todo)
+
+```commandline
+uv run --directory shap-dashboard python -m app
+```
+
+После запуска дашборд доступен на [localhost](http://localhost:5003/)
 
 ## Тестирование
 Ruff (linting and formatting):
