@@ -10,17 +10,29 @@ COLORS = {"default": "#959595", "red": "#D64C4C", "orange": "#ff983d", "muted": 
 
 def _empty(title, message="Недостаточно данных для построения графика"):
     fig = go.Figure()
-    fig.add_annotation(text=message, x=.5, y=.5, xref="paper", yref="paper",
-                       showarrow=False, font={"color": COLORS["default"], "size": 13})
-    fig.update_layout(title=title, template=PLOT_TEMPLATE, height=330,
-                      margin={"l": 25, "r": 20, "t": 55, "b": 25})
+    fig.add_annotation(
+        text=message,
+        x=0.5,
+        y=0.5,
+        xref="paper",
+        yref="paper",
+        showarrow=False,
+        font={"color": COLORS["muted"], "size": 13},
+    )
+    fig.update_layout(
+        title=title, template=PLOT_TEMPLATE, height=330, margin={"l": 25, "r": 20, "t": 55, "b": 25}
+    )
     return fig
 
 
 def _style(fig, title, height=330):
-    fig.update_layout(title=title, template=PLOT_TEMPLATE, height=height,
-                      margin={"l": 25, "r": 20, "t": 55, "b": 35},
-                      legend_title_text="")
+    fig.update_layout(
+        title=title,
+        template=PLOT_TEMPLATE,
+        height=height,
+        margin={"l": 25, "r": 20, "t": 55, "b": 35},
+        legend_title_text="",
+    )
     return fig
 
 
@@ -77,9 +89,7 @@ def build_charts(df, threshold):
     if not prob.empty:
         threshold = 0.18
 
-        edges = np.sort(np.unique(
-            np.r_[np.linspace(0, 1, 21), threshold]
-        ))
+        edges = np.sort(np.unique(np.r_[np.linspace(0, 1, 21), threshold]))
 
         counts, edges = np.histogram(prob, bins=edges)
 

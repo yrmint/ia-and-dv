@@ -25,18 +25,11 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
     start_date = data["registered_at"].min()
     end_date = data["registered_at"].max()
 
-    data["period_start"] = (
-            start_date
-            + (
-                    (data["registered_at"] - start_date).dt.days // days
-            ) * pd.Timedelta(days=days)
-    )
+    data["period_start"] = start_date + (
+        (data["registered_at"] - start_date).dt.days // days
+    ) * pd.Timedelta(days=days)
 
-    grouped = (
-        data.groupby("period_start")
-        .size()
-        .reset_index(name="incidents")
-    )
+    grouped = data.groupby("period_start").size().reset_index(name="incidents")
 
     period_range = pd.date_range(
         start=start_date,
@@ -60,7 +53,6 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             grouped["incidents"] == max_incidents,
             "color",
         ] = colors["red"]
-
 
     fig = px.bar(
         grouped,
@@ -92,9 +84,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
 
     fig.update_traces(
         hovertemplate=(
-            "Начало периода: %{x|%d.%m.%Y}<br>"
-            "Количество инцидентов: %{y}"
-            "<extra></extra>"
+            "Начало периода: %{x|%d.%m.%Y}<br>Количество инцидентов: %{y}<extra></extra>"
         )
     )
 
@@ -134,28 +124,24 @@ def sla_violations_over_time(df: pd.DataFrame, days: int = 7):
     start_date = data["registered_at"].min()
     end_date = data["registered_at"].max()
 
-    data["period_start"] = (
-            start_date
-            + (
-                    (data["registered_at"] - start_date).dt.days // days
-            ) * pd.Timedelta(days=days)
-    )
+    data["period_start"] = start_date + (
+        (data["registered_at"] - start_date).dt.days // days
+    ) * pd.Timedelta(days=days)
 
-    data["sla_violated"] = data[sla_col].map({
-        True: True,
-        False: False,
-        "True": True,
-        "False": False,
-    })
+    data["sla_violated"] = data[sla_col].map(
+        {
+            True: True,
+            False: False,
+            "True": True,
+            "False": False,
+        }
+    )
 
     known_sla = data.dropna(subset=["sla_violated"])
 
-    grouped = (
-        known_sla.groupby("period_start")["sla_violated"]
-        .agg(
-            violations="sum",
-            total="count",
-        )
+    grouped = known_sla.groupby("period_start")["sla_violated"].agg(
+        violations="sum",
+        total="count",
     )
 
     period_range = pd.date_range(
@@ -164,16 +150,10 @@ def sla_violations_over_time(df: pd.DataFrame, days: int = 7):
         freq=f"{days}D",
     )
 
-    grouped = (
-        grouped.reindex(period_range, fill_value=0)
-        .rename_axis("period_start")
-        .reset_index()
-    )
+    grouped = grouped.reindex(period_range, fill_value=0).rename_axis("period_start").reset_index()
 
     grouped["violation_rate"] = (
-            grouped["violations"]
-            / grouped["total"].replace(0, pd.NA)
-            * 100
+        grouped["violations"] / grouped["total"].replace(0, pd.NA) * 100
     ).fillna(0)
 
     max_rate = grouped["violation_rate"].max()
@@ -235,7 +215,6 @@ def sla_violations_over_time(df: pd.DataFrame, days: int = 7):
     return fig
 
 
-
 def verdict_distribution(df: pd.DataFrame):
     if df.empty:
         return px.bar(title="Нет данных")
@@ -277,34 +256,18 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
     if df.empty:
         return px.bar(title="Нет данных")
 
-    type_col = (
-        "incident_type"
-        if "incident_type" in df.columns
-        else "Тип инцидента"
-    )
+    type_col = "incident_type" if "incident_type" in df.columns else "Тип инцидента"
 
-    verdict_col = (
-        "verdict"
-        if "verdict" in df.columns
-        else "Вердикт"
-    )
+    verdict_col = "verdict" if "verdict" in df.columns else "Вердикт"
 
     if type_col not in df.columns or verdict_col not in df.columns:
         return px.bar(title="Нет данных")
 
     data = df[[type_col, verdict_col]].copy()
 
-    data[type_col] = (
-        data[type_col]
-        .fillna("Не указано")
-        .astype(str)
-    )
+    data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
-    data[verdict_col] = (
-        data[verdict_col]
-        .fillna("Не указано")
-        .astype(str)
-    )
+    data[verdict_col] = data[verdict_col].fillna("Не указано").astype(str)
 
     summary = (
         data.groupby(type_col)
@@ -318,20 +281,11 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
         .reset_index()
     )
 
-    summary["other"] = (
-        summary["total"] - summary["false_positive"]
-    )
+    summary["other"] = summary["total"] - summary["false_positive"]
 
-    summary["fp_rate"] = (
-        summary["false_positive"]
-        / summary["total"]
-        * 100
-    ).round(1)
+    summary["fp_rate"] = (summary["false_positive"] / summary["total"] * 100).round(1)
 
-    summary = (
-        summary.nlargest(top_n, "total")
-        .sort_values("total")
-    )
+    summary = summary.nlargest(top_n, "total").sort_values("total")
 
     chart_data = summary.melt(
         id_vars=[type_col, "total", "fp_rate"],
@@ -340,10 +294,12 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
         value_name="count",
     )
 
-    chart_data["category"] = chart_data["category"].map({
-        "false_positive": "False Positive",
-        "other": "Остальные",
-    })
+    chart_data["category"] = chart_data["category"].map(
+        {
+            "false_positive": "False Positive",
+            "other": "Остальные",
+        }
+    )
 
     colors = get_plot_colors()
 
@@ -362,7 +318,7 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
             "category": "Вердикт",
         },
         color_discrete_map={
-            "False Positive": colors["red"],
+            "False Positive": colors["blue"],
             "Остальные": colors["default"],
         },
     )
@@ -390,34 +346,18 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
     if df.empty:
         return px.bar(title="Нет данных")
 
-    type_col = (
-        "incident_type"
-        if "incident_type" in df.columns
-        else "Тип инцидента"
-    )
+    type_col = "incident_type" if "incident_type" in df.columns else "Тип инцидента"
 
-    criticality_col = (
-        "criticality"
-        if "criticality" in df.columns
-        else "Критичность"
-    )
+    criticality_col = "criticality" if "criticality" in df.columns else "Критичность"
 
     if type_col not in df.columns or criticality_col not in df.columns:
         return px.bar(title="Нет данных")
 
     data = df[[type_col, criticality_col]].copy()
 
-    data[type_col] = (
-        data[type_col]
-        .fillna("Не указано")
-        .astype(str)
-    )
+    data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
-    data[criticality_col] = (
-        data[criticality_col]
-        .fillna("Отсутствует")
-        .astype(str)
-    )
+    data[criticality_col] = data[criticality_col].fillna("Отсутствует").astype(str)
 
     summary = (
         data.groupby(type_col)
@@ -435,24 +375,13 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         .reset_index()
     )
 
-    summary["high_risk"] = (
-        summary["critical"] + summary["high"]
-    )
+    summary["high_risk"] = summary["critical"] + summary["high"]
 
-    summary["other"] = (
-        summary["total"] - summary["high_risk"]
-    )
+    summary["other"] = summary["total"] - summary["high_risk"]
 
-    summary["high_risk_rate"] = (
-        summary["high_risk"]
-        / summary["total"]
-        * 100
-    ).round(1)
+    summary["high_risk_rate"] = (summary["high_risk"] / summary["total"] * 100).round(1)
 
-    summary = (
-        summary.nlargest(top_n, "high_risk")
-        .sort_values("high_risk")
-    )
+    summary = summary.nlargest(top_n, "high_risk").sort_values("high_risk")
 
     chart_data = summary.melt(
         id_vars=[
@@ -470,11 +399,13 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         value_name="count",
     )
 
-    chart_data["category"] = chart_data["category"].map({
-        "critical": "Критическая",
-        "high": "Высокая",
-        "other": "Остальные",
-    })
+    chart_data["category"] = chart_data["category"].map(
+        {
+            "critical": "Критическая",
+            "high": "Высокая",
+            "other": "Остальные",
+        }
+    )
 
     colors = get_plot_colors()
 
@@ -518,6 +449,70 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title="Тип инцидента",
         legend_title="Критичность",
+    )
+
+    return fig
+
+
+def resolution_time_by_type(df: pd.DataFrame, top_n: int = 10):
+    resolve_col = "Время решения"
+    type_col = "Тип инцидента" if "Тип инцидента" in df.columns else "incident_type"
+
+    if df.empty or resolve_col not in df.columns or type_col not in df.columns:
+        return px.bar(title="Нет данных")
+
+    data = df[[type_col, resolve_col]].copy()
+    data[type_col] = data[type_col].fillna("Не указано").astype(str)
+    data["resolve_sec"] = data[resolve_col].where(data[resolve_col].notna())
+    # Правое значение выбрано, потому что много инцендетов типа "Перенос файлов" имеют значения около
+    # 1.719895e+12, из-за чего график ломается. Надо что-то с этим сделать
+    data["resolve_sec"] = data[resolve_col].where(
+        data[resolve_col].between(0, 1580469396.7492, "right")
+    )
+
+    if data.empty:
+        return px.bar(title="Нет данных")
+
+    summary = (
+        data.groupby(type_col)
+        .agg(
+            median_sec=("resolve_sec", "median"),
+            count=("resolve_sec", "size"),
+        )
+        .reset_index()
+    )
+
+    summary = summary[summary["count"] >= 20]
+    summary = summary.nlargest(top_n, "median_sec").sort_values("median_sec")
+
+    summary["median_hours"] = (summary["median_sec"] / 3600).round(1)
+
+    colors = get_plot_colors()
+
+    fig = px.bar(
+        summary,
+        x="median_hours",
+        y=type_col,
+        orientation="h",
+        color_discrete_sequence=[colors["default"]],
+        custom_data=["count", "median_sec"],
+        title="Медианное время решения по типам (часы)",
+        labels={
+            type_col: "Тип инцидента",
+            "median_hours": "Медианное время, ч",
+        },
+    )
+
+    fig.update_traces(
+        hovertemplate=(
+            "<b>%{y}</b><br>Медиана: %{x:.1f} ч<br>Карточек: %{customdata[0]}<extra></extra>"
+        )
+    )
+
+    fig.update_layout(
+        xaxis_title="Медианное время решения, часы",
+        yaxis_title="Тип инцидента",
+        showlegend=False,
     )
 
     return fig

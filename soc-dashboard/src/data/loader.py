@@ -18,33 +18,23 @@ def load_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
     missing_columns = [col for col in required_columns if col not in df.columns]
 
     if missing_columns:
-        raise ValueError(
-            f"В датасете отсутствуют обязательные колонки: {missing_columns}"
-        )
+        raise ValueError(f"В датасете отсутствуют обязательные колонки: {missing_columns}")
 
-    df["Тип инцидента"] = (
-        df["Тип инцидента"]
-        .str.replace("~~||~~", " / ", regex=False)
-    )
+    df["Тип инцидента"] = df["Тип инцидента"].str.replace("~~||~~", " / ", regex=False)
 
-    df["work_period"] = (
-        pd.to_timedelta(
-            df["Период взятия в работу"],
-            unit="ms",
-        )
-        .apply(
-            lambda x: (
-                f"{x.days} дн. "
-                f"{x.seconds // 3600} ч. "
-                f"{(x.seconds % 3600) // 60} мин."
-            ) if pd.notna(x) else None
+    df["work_period"] = pd.to_timedelta(
+        df["Период взятия в работу"],
+        unit="ms",
+    ).apply(
+        lambda x: (
+            (f"{x.days} дн. {x.seconds // 3600} ч. {(x.seconds % 3600) // 60} мин.")
+            if pd.notna(x)
+            else None
         )
     )
 
     df["Количество инцидентов"] = (
-        pd.to_numeric(df["Количество инцидентов"], errors="coerce")
-        .fillna(0)
-        .astype(int)
+        pd.to_numeric(df["Количество инцидентов"], errors="coerce").fillna(0).astype(int)
     )
 
     column_mapping = {
@@ -68,10 +58,7 @@ def load_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
     if "Алерт" in df.columns:
         df["description"] = df["description"].fillna(df["Алерт"])
 
-    df["Создан"] = (
-        pd.to_datetime(df["Создан"], utc=True)
-        .dt.strftime("%d.%m.%Y %H:%M:%S")
-    )
+    df["Создан"] = pd.to_datetime(df["Создан"], utc=True).dt.strftime("%d.%m.%Y %H:%M:%S")
 
     text_columns = [
         "verdict",
@@ -87,4 +74,3 @@ def load_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
         df[column] = df[column].fillna("Не указано").astype(str)
 
     return df
-
