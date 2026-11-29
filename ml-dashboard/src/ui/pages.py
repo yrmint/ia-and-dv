@@ -109,7 +109,7 @@ with tgb.Page() as main_page:
         with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{threshold_errors_chart}")
 
-
-
+    tgb.text("## Какие категории инцидентов модель пропускает чаще всего? ",
+             mode="md",)
     with tgb.part(lass_name="chart-bottom-spacing"):
         tgb.chart(figure="{missed_incidents_chart}")

@@ -118,7 +118,7 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
             "symmetric": False,
             "array": (shown["ci_high"] - shown["fnr"]).clip(lower=0),
             "arrayminus": (shown["fnr"] - shown["ci_low"]).clip(lower=0),
-            "color": COLORS["muted"],
+            "color": COLORS["default"],
             "thickness": 1.5,
             "width": 5,
             "visible": True,
@@ -138,7 +138,7 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
     fig.add_vline(
         x=overall_fnr,
         line_dash="dash",
-        line_color=COLORS["muted"],
+        line_color=COLORS["default"],
         line_width=1.5,
     )
     fig.add_annotation(
@@ -149,7 +149,7 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
         text=f"Общая доля пропусков: {overall_fnr:.2%}",
         xanchor="left" if overall_fnr <= 0.5 else "right",
         showarrow=False,
-        font={"color": COLORS["muted"], "size": 12},
+        font={"color": COLORS["default"], "size": 12},
     )
 
     # Keep FN / N readable in a separate column, outside the percent axis.
@@ -192,7 +192,7 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
         text=f"95% ДИ (Уилсон); N ≥ {min_actual}. "
              f"Показано категорий: {len(shown)} из {len(summary)}.",
         xanchor="left", showarrow=False,
-        font={"size": 11, "color": COLORS["muted"]},
+        font={"size": 11, "color": COLORS["default"]},
     )
     return fig
 
