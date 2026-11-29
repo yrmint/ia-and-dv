@@ -1,8 +1,8 @@
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from src.ui.plot_styles import get_plot_colors
-from textwrap import shorten
 
 
 def incidents_over_time(df: pd.DataFrame, days: int = 7):
@@ -31,7 +31,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         (data["registered_at"] - start_date).dt.days // days
     ) * pd.Timedelta(days=days)
 
-    grouped = data.groupby("period_start").size().reset_index(name="incidents")
+    data.groupby("period_start").size().reset_index(name="incidents")
 
     period_range = pd.date_range(
         start=start_date,
@@ -291,10 +291,10 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Вердикт",
-        margin=dict(l=left_margin, r=15, t=60, b=60),
+        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
     )
 
-    fig.update_yaxes(automargin=True, tickfont=dict(size=10))
+    fig.update_yaxes(automargin=True, tickfont={"size": 10})
 
     return fig
 
@@ -376,7 +376,7 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         y="short_type",
         color="category",
         orientation="h",
-        barmode="stack",    
+        barmode="stack",
         hover_name=type_col,
         custom_data=[
             "total",
@@ -414,8 +414,8 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Критичность",
-        margin=dict(l=left_margin, r=15, t=60, b=60),
+        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
     )
-    fig.update_yaxes(automargin=True, tickfont=dict(size=10))
+    fig.update_yaxes(automargin=True, tickfont={"size": 10})
 
     return fig
