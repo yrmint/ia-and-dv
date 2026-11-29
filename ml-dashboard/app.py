@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from config import APP_TITLE
-from src.analytics.charts import build_charts
+from src.analytics.charts import build_charts, calibration_curve
 from src.analytics.metrics import calculate_metrics
 from src.analytics.thresholds import build_threshold_charts
 from src.data.loader import load_data
@@ -50,6 +50,7 @@ threshold_quality_chart = threshold_charts["quality"]
 threshold_errors_chart = threshold_charts["errors"]
 confusion_chart = charts["confusion"]
 risk_chart = charts["risk"]
+calibration_chart = calibration_curve(predictions)
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
 gui.run(title=APP_TITLE, use_reloader=False)

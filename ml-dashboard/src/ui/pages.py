@@ -12,7 +12,7 @@ with tgb.Page() as main_page:
                 class_name="dashboard-title-group"
         ):
             tgb.text("# Качество ML-инференса SOC", mode="md")
-            tgb.text("{current_date}", class_name="current-date")
+            tgb.text("{current_date}", class_name="text-secondary")
 
         with tgb.layout(
                 columns="auto auto",
@@ -81,7 +81,7 @@ with tgb.Page() as main_page:
                 tgb.button("Сбросить", on_action=reset_filters,)
 
     # metrics
-    with tgb.part("card"), tgb.layout(columns="1 1 1 1"):
+    with tgb.layout(columns="1", class_name="metrics-card"), tgb.part("card"), tgb.layout(columns="1 1 1 1"):
         with tgb.part():
             tgb.text("**Всего обработано**", mode="md")
             tgb.text("{metric_total}", class_name="metric-value")
@@ -95,16 +95,32 @@ with tgb.Page() as main_page:
             tgb.text("**Ложные тревоги**", mode="md")
             tgb.text("{metric_fp}", class_name="metric-value")
 
+    # charts
+    with tgb.layout(columns="1", columns__mobile="1", gap="8px"), tgb.part():
+        tgb.chart(figure="{confusion_chart}")
+
+    with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
+        with tgb.part():
+            tgb.text("## Насколько уверенно модель оценивает инциденты?", mode="md")
+            tgb.chart(figure="{risk_chart}")
+        with tgb.part():
+            tgb.text("## Соответствуют ли предсказанные вероятности реальной частоте инцидентов?",
+                     mode="md")
+            tgb.chart(figure="{calibration_chart}")
+            tgb.text("Точка на диагонали — прогноз соответствует реальной частоте.",
+                     class_name="text-secondary")
+            tgb.text("Точка выше диагонали — модель недооценивает вероятность инцидента.",
+                     class_name="text-secondary")
+            tgb.text("Точка ниже диагонали — модель переоценивает вероятность инцидента.",
+                     class_name="text-secondary")
+
     # threshold analysis
-    with tgb.layout(columns="1 1", columns__mobile="1"):
+    tgb.text("## Как выбрать порог предсказания?",
+             mode="md",)
+    with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
         with tgb.part():
             tgb.chart(figure="{threshold_quality_chart}")
         with tgb.part():
             tgb.chart(figure="{threshold_errors_chart}")
 
-    # charts
-    with tgb.layout(columns="1 1", columns__mobile="1"):
-        with tgb.part():
-            tgb.chart(figure="{confusion_chart}")
-        with tgb.part():
-            tgb.chart(figure="{risk_chart}")
+

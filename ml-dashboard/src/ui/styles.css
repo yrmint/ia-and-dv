@@ -21,14 +21,14 @@
     gap: 16px;
 }
 
-.dashboard-title-group .current-date {
+.dashboard-title-group .text-secondary {
     position: relative;
     top: 5px;
     font-size: 14px;
     white-space: nowrap;
 }
 
-.current-date, .page-subtitle, .chart-note, .footnote {
+.text-secondary, .page-subtitle, .chart-note, .footnote {
     color: var(--soc-muted);
 }
 
@@ -51,10 +51,6 @@
 }
 
 /* metrics */
-.metric-block {
-    padding: 0.2rem 0.2rem;
-}
-
 .metric-value {
     font-size: 1.8rem;
     font-weight: 700;
@@ -63,4 +59,8 @@
 
 .metric-danger {
     color: var(--soc-red);
+}
+
+.metrics-card {
+    margin-bottom: 8px;
 }

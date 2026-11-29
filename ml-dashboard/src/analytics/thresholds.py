@@ -72,7 +72,7 @@ def calculate_threshold_metrics(df, current_threshold=0.18):
 
 
 def _threshold_style(fig, title, threshold):
-    fig = _style(fig, title, height=400)
+    fig = _style(fig, title, height=450)
 
     fig.add_vline(
         x=threshold,
