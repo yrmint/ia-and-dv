@@ -203,10 +203,8 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
     return fig
 
 
-def build_charts(df, threshold):
-    m = calculate_metrics(df, threshold)
+def confusion_matrix(m):
     ev = m["evaluated"]
-
     if len(ev):
         matrix = [
             [m["tn"], m["fp"]],
@@ -250,21 +248,18 @@ def build_charts(df, threshold):
     else:
         confusion = _empty("Совпадение прогноза с фактической меткой")
 
-    return {
-        "confusion": confusion,
-        "missed_incidents": missed_incidents_by_irp(ev),
-    }
+    return confusion
 
 
-def calibration_curve(evaluated, n_bins=10):
+def calibration_curve(df, n_bins=10):
     title = "Калибровка вероятностей модели"
 
     required = {"y", "y_pred_proba"}
 
-    if evaluated.empty or not required.issubset(evaluated.columns):
+    if df.empty or not required.issubset(df.columns):
         return _empty(title)
 
-    data = evaluated[["y", "y_pred_proba"]].copy()
+    data = df[["y", "y_pred_proba"]].copy()
 
     data["_y"] = pd.to_numeric(data["y"], errors="coerce")
     data["_prob"] = pd.to_numeric(
@@ -354,3 +349,14 @@ def calibration_curve(evaluated, n_bins=10):
     )
 
     return _style(fig, title, height=450)
+
+
+def build_charts(df, threshold):
+    m = calculate_metrics(df, threshold)
+    ev = m["evaluated"]
+
+    return {
+        "confusion": confusion_matrix(m),
+        "missed_incidents": missed_incidents_by_irp(ev),
+        "calibration": calibration_curve(df)
+    }
