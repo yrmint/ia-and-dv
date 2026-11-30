@@ -6,7 +6,10 @@ with tgb.Page() as main_page:
     with tgb.layout(columns="1 auto", class_name="dashboard-header"):
         with tgb.layout(columns="auto auto", class_name="dashboard-title-group"):
             tgb.text("# Качество ML-инференса SOC", mode="md")
-            tgb.text("Версия модели: {model_version}", class_name="text-secondary")
+            tgb.text("Всего обработано: {metric_total}, "
+                     "с валидными метками: {metric_labeled}, "
+                     "текущий порог: {prediction_threshold}",
+                     class_name="text-secondary")
 
         with tgb.layout(columns="auto auto", class_name="title-buttons-group"):
             tgb.button("Фильтры", on_action=toggle_filters, class_name="relative nolabel")
@@ -70,19 +73,22 @@ with tgb.Page() as main_page:
                 )
 
     # metrics
-    with tgb.part("card", class_name="kpi-row"), tgb.layout(columns="1 1 1 1"):
+    with tgb.part("card", class_name="kpi-row"), tgb.layout(columns="1 1 1 1 1"):
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**Всего обработано**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_total}", class_name="metric-value")
+            tgb.text("**Precision**", mode="md", class_name="kpi-label")
+            tgb.text("{metric_precision}", class_name="metric-value")
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**С валидными метками**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_labeled}", class_name="metric-value")
+            tgb.text("**Recall**", mode="md", class_name="kpi-label")
+            tgb.text("{metric_recall}", class_name="metric-value")
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**Пропущено реальных инцидентов**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_fn}", class_name="metric-value metric-danger")
+            tgb.text("**FNR**", mode="md", class_name="kpi-label")
+            tgb.text("{metric_fnr}", class_name="metric-value metric-danger")
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**Ложные тревоги**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_fp}", class_name="metric-value")
+            tgb.text("**FPR**", mode="md", class_name="kpi-label")
+            tgb.text("{metric_fpr}", class_name="metric-value metric-warning")
+        with tgb.part(class_name="error-rate-card"):
+            tgb.text("**Error rate**", mode="md", class_name="kpi-label")
+            tgb.text("{metric_error_rate}", class_name="metric-value")
 
     # charts
     with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):

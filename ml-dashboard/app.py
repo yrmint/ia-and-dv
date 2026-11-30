@@ -41,8 +41,11 @@ all_metrics = calculate_metrics(
 )
 metric_total = all_metrics["total"]
 metric_labeled = all_metrics["labeled"]
-metric_fn = all_metrics["fn"]
-metric_fp = all_metrics["fp"]
+metric_precision = format(round(all_metrics["precision"], 2), ".2f")
+metric_recall = format(round(all_metrics["recall"], 2), ".2f")
+metric_fnr = format(round(all_metrics["fnr"], 2), ".2f")
+metric_fpr = format(round(all_metrics["fpr"], 2), ".2f")
+metric_error_rate = format(round(all_metrics["error_rate"], 2), ".2f")
 
 charts = build_charts(
     predictions,
