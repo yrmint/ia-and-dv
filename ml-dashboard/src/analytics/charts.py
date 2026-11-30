@@ -5,7 +5,13 @@ import plotly.graph_objects as go
 from src.analytics.metrics import calculate_metrics
 
 PLOT_TEMPLATE = "plotly_white"
-COLORS = {"default": "#959595", "red": "#D64C4C", "orange": "#ff983d", "muted": "#c4c4c4"}
+COLORS = {
+    "default": "#959595",
+    "red": "#D64C4C",
+    "orange": "#ff983d",
+    "green": "#40826D",
+    "muted": "#c4c4c4"
+}
 
 
 def _empty(title, message="Недостаточно данных для построения графика"):
@@ -364,12 +370,12 @@ def calibration_curve(evaluated, n_bins=10):
             mode="lines+markers",
             name="Модель",
             line={
-                "color": COLORS["orange"],
+                "color": COLORS["green"],
                 "width": 2,
             },
             marker={
                 "size": 10,
-                "color": COLORS["orange"],
+                "color": COLORS["green"],
             },
             customdata=summary[["count"]].to_numpy(),
             hovertemplate=(
