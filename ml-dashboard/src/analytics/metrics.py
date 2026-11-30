@@ -74,9 +74,11 @@ def calculate_metrics(df, threshold=0.18):
             "fp": 0,
             "fn": 0,
             "fnr": None,
+            "fpr": None,
             "recall": None,
             "precision": None,
             "accuracy": None,
+            "error_rate": None,
             "agreement": None,
             "mean_latency": None,
             "p95_latency": None,
@@ -90,10 +92,13 @@ def calculate_metrics(df, threshold=0.18):
     fn = int(((y == 1) & (pred == 0)).sum())
 
     actual_positive = tp + fn
+    actual_negative = tn + fp
     predicted_positive = tp + fp
     accuracy = (tp + tn) / labeled
+    error_rate = (fp + fn) / labeled
     recall = tp / actual_positive if actual_positive else None
     fnr = fn / actual_positive if actual_positive else None
+    fpr = fp / actual_negative if actual_negative else None
     precision = tp / predicted_positive if predicted_positive else None
 
     # Agreement with the analyst's SOC verdict is reported separately:
@@ -125,9 +130,11 @@ def calculate_metrics(df, threshold=0.18):
         "fp": fp,
         "fn": fn,
         "fnr": fnr,
+        "fpr": fpr,
         "recall": recall,
         "precision": precision,
         "accuracy": accuracy,
+        "error_rate": error_rate,
         "agreement": agreement,
         "mean_latency": float(latency.mean()) if len(latency) else None,
         "p95_latency": float(latency.quantile(0.95)) if len(latency) else None,

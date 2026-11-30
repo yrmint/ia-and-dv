@@ -5,7 +5,13 @@ import plotly.graph_objects as go
 from src.analytics.metrics import calculate_metrics
 
 PLOT_TEMPLATE = "plotly_white"
-COLORS = {"default": "#959595", "red": "#D64C4C", "orange": "#ff983d", "muted": "#c4c4c4"}
+COLORS = {
+    "default": "#959595",
+    "red": "#D64C4C",
+    "orange": "#ff983d",
+    "green": "#40826D",
+    "muted": "#c4c4c4"
+}
 
 
 def _empty(title, message="Недостаточно данных для построения графика"):
@@ -197,10 +203,8 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
     return fig
 
 
-def build_charts(df, threshold):
-    m = calculate_metrics(df, threshold)
+def confusion_matrix(m):
     ev = m["evaluated"]
-
     if len(ev):
         matrix = [
             [m["tn"], m["fp"]],
@@ -223,17 +227,27 @@ def build_charts(df, threshold):
             [1.0, COLORS["muted"]],
         ]
 
+        labels = np.array([
+            ["TN", "FP"],
+            ["FN", "TP"],
+        ])
+
         confusion = go.Figure(data=go.Heatmap(
             z=color_matrix,
             x=["Прогноз: не инцидент", "Прогноз: инцидент"],
             y=["Факт: не инцидент", "Факт: инцидент"],
             text=matrix,
             texttemplate="%{text}",
+            textfont={
+                "size": 26,
+                "color": "black",
+            },
+            customdata=labels,
             colorscale=colorscale,
             zmin=0,
             zmax=3,
             showscale=False,
-            hovertemplate="Количество: %{text}<extra></extra>",
+            hovertemplate="%{customdata}: %{text}<extra></extra>",
         ))
 
         confusion = _style(
@@ -244,69 +258,18 @@ def build_charts(df, threshold):
     else:
         confusion = _empty("Совпадение прогноза с фактической меткой")
 
-    prob = pd.to_numeric(df["y_pred_proba"], errors="coerce").dropna()
-    prob = prob[prob.between(0, 1)]
-
-    if not prob.empty:
-        threshold = 0.18
-
-        edges = np.sort(np.unique(np.r_[np.linspace(0, 1, 21), threshold]))
-
-        counts, edges = np.histogram(prob, bins=edges)
-
-        centers = (edges[:-1] + edges[1:]) / 2
-        widths = np.diff(edges)
-
-        colors = [COLORS["default"] for _ in centers]
-
-        risk = go.Figure(
-            go.Bar(
-                x=centers,
-                y=counts,
-                width=widths,
-                marker={
-                    "color": colors,
-                },
-                customdata=np.column_stack((edges[:-1], edges[1:])),
-                hovertemplate=(
-                    "Интервал: %{customdata[0]:.0%}–%{customdata[1]:.0%}"
-                    "<br>Количество: %{y}"
-                    "<extra></extra>"
-                ),
-            )
-        )
-
-        risk.update_xaxes(
-            range=[0, 1],
-            tickvals=np.linspace(0, 1, 11),
-            tickformat=".0%",
-            title="Вероятность инцидента",
-        )
-        risk.update_yaxes(
-            title="Количество событий",
-            rangemode="tozero",
-        )
-
-        risk = _style(risk, "Распределение оценок вероятности инцидента", height=450)
-    else:
-        risk = _empty("Распределение оценок вероятности инцидента")
-
-    return {
-        "confusion": confusion,
-        "risk": risk,
-        "missed_incidents": missed_incidents_by_irp(ev),
-    }
+    return confusion
 
 
-def calibration_curve(evaluated, n_bins=10):
+def calibration_curve(df, n_bins=10):
     title = "Калибровка вероятностей модели"
 
     required = {"y", "y_pred_proba"}
 
-    if evaluated.empty or not required.issubset(evaluated.columns):
+    if df.empty or not required.issubset(df.columns):
         return _empty(title)
 
-    data = evaluated[["y", "y_pred_proba"]].copy()
+    data = df[["y", "y_pred_proba"]].copy()
 
     data["_y"] = pd.to_numeric(data["y"], errors="coerce")
     data["_prob"] = pd.to_numeric(
@@ -364,12 +327,12 @@ def calibration_curve(evaluated, n_bins=10):
             mode="lines+markers",
             name="Модель",
             line={
-                "color": COLORS["orange"],
+                "color": COLORS["green"],
                 "width": 2,
             },
             marker={
                 "size": 10,
-                "color": COLORS["orange"],
+                "color": COLORS["green"],
             },
             customdata=summary[["count"]].to_numpy(),
             hovertemplate=(
@@ -396,3 +359,14 @@ def calibration_curve(evaluated, n_bins=10):
     )
 
     return _style(fig, title, height=450)
+
+
+def build_charts(df, threshold):
+    m = calculate_metrics(df, threshold)
+    ev = m["evaluated"]
+
+    return {
+        "confusion": confusion_matrix(m),
+        "missed_incidents": missed_incidents_by_irp(ev),
+        "calibration": calibration_curve(df)
+    }
