@@ -57,7 +57,6 @@ threshold_charts = build_threshold_charts(
 threshold_quality_chart = threshold_charts["quality"]
 threshold_errors_chart = threshold_charts["errors"]
 confusion_chart = charts["confusion"]
-risk_chart = charts["risk"]
 calibration_chart = calibration_curve(predictions)
 missed_incidents_chart = charts["missed_incidents"]
 

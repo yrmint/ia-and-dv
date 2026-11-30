@@ -250,56 +250,8 @@ def build_charts(df, threshold):
     else:
         confusion = _empty("Совпадение прогноза с фактической меткой")
 
-    prob = pd.to_numeric(df["y_pred_proba"], errors="coerce").dropna()
-    prob = prob[prob.between(0, 1)]
-
-    if not prob.empty:
-        threshold = 0.18
-
-        edges = np.sort(np.unique(np.r_[np.linspace(0, 1, 21), threshold]))
-
-        counts, edges = np.histogram(prob, bins=edges)
-
-        centers = (edges[:-1] + edges[1:]) / 2
-        widths = np.diff(edges)
-
-        colors = [COLORS["default"] for _ in centers]
-
-        risk = go.Figure(
-            go.Bar(
-                x=centers,
-                y=counts,
-                width=widths,
-                marker={
-                    "color": colors,
-                },
-                customdata=np.column_stack((edges[:-1], edges[1:])),
-                hovertemplate=(
-                    "Интервал: %{customdata[0]:.0%}–%{customdata[1]:.0%}"
-                    "<br>Количество: %{y}"
-                    "<extra></extra>"
-                ),
-            )
-        )
-
-        risk.update_xaxes(
-            range=[0, 1],
-            tickvals=np.linspace(0, 1, 11),
-            tickformat=".0%",
-            title="Вероятность инцидента",
-        )
-        risk.update_yaxes(
-            title="Количество событий",
-            rangemode="tozero",
-        )
-
-        risk = _style(risk, "Распределение оценок вероятности инцидента", height=450)
-    else:
-        risk = _empty("Распределение оценок вероятности инцидента")
-
     return {
         "confusion": confusion,
-        "risk": risk,
         "missed_incidents": missed_incidents_by_irp(ev),
     }
 
