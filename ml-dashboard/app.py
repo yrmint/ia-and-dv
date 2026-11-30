@@ -1,4 +1,3 @@
-from datetime import datetime
 
 from config import APP_TITLE
 from src.analytics.charts import build_charts, calibration_curve
@@ -6,11 +5,18 @@ from src.analytics.metrics import calculate_metrics
 from src.analytics.thresholds import build_threshold_charts
 from src.data.loader import load_data
 from src.ui.pages import main_page
+from src.ui.themes import DARK_THEME, LIGHT_THEME
 from taipy.gui import Gui
 
 predictions, incidents = load_data()
 
-current_date = datetime.now().strftime("%d.%m.%Y")
+
+model_version = (
+    predictions["version"].dropna().astype(str).mode().iloc[0]
+    if "version" in predictions.columns and predictions["version"].notna().any()
+    else "Не указана"
+)
+
 date_from = None
 date_to = None
 selected_criticalities = []
@@ -56,4 +62,10 @@ calibration_chart = calibration_curve(predictions)
 missed_incidents_chart = charts["missed_incidents"]
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
-gui.run(title=APP_TITLE, use_reloader=False, port=5002)
+gui.run(
+    title=APP_TITLE,
+    use_reloader=False,
+    port=5002,
+    light_theme=LIGHT_THEME,
+    dark_theme=DARK_THEME,
+)

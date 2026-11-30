@@ -6,7 +6,7 @@ with tgb.Page() as main_page:
     with tgb.layout(columns="1 auto", class_name="dashboard-header"):
         with tgb.layout(columns="auto auto", class_name="dashboard-title-group"):
             tgb.text("# Качество ML-инференса SOC", mode="md")
-            tgb.text("{current_date}", class_name="text-secondary")
+            tgb.text("Версия модели: {model_version}", class_name="text-secondary")
 
         with tgb.layout(columns="auto auto", class_name="title-buttons-group"):
             tgb.button("Фильтры", on_action=toggle_filters, class_name="relative nolabel")
