@@ -227,17 +227,27 @@ def confusion_matrix(m):
             [1.0, COLORS["muted"]],
         ]
 
+        labels = np.array([
+            ["TN", "FP"],
+            ["FN", "TP"],
+        ])
+
         confusion = go.Figure(data=go.Heatmap(
             z=color_matrix,
             x=["Прогноз: не инцидент", "Прогноз: инцидент"],
             y=["Факт: не инцидент", "Факт: инцидент"],
             text=matrix,
             texttemplate="%{text}",
+            textfont={
+                "size": 26,
+                "color": "black",
+            },
+            customdata=labels,
             colorscale=colorscale,
             zmin=0,
             zmax=3,
             showscale=False,
-            hovertemplate="Количество: %{text}<extra></extra>",
+            hovertemplate="%{customdata}: %{text}<extra></extra>",
         ))
 
         confusion = _style(
