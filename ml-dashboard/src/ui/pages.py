@@ -96,7 +96,7 @@ with tgb.Page() as main_page:
             tgb.text("## Как модель классифицирует реальные и ложные инциденты?", mode="md")
             tgb.chart(figure="{confusion_chart}")
         with tgb.part(class_name="chart-bottom-spacing"):
-            tgb.text("## Соответствуют ли предсказанные вероятности реальной частоте инцидентов?",
+            tgb.text("## Насколько можно доверять вероятности модели?",
                      mode="md")
             tgb.chart(figure="{calibration_chart}")
             tgb.text("Точка на диагонали — прогноз соответствует реальной частоте.",
