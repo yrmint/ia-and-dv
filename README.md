@@ -11,29 +11,17 @@
 
 ## About
 
-Проект реализует аналитический дашборд по инцидентам информационной безопасности (SOC Incident Dashboard).
-
-Дашборд позволяет исследовать данные об инцидентах: динамику, критичность, вердикты, нарушения SLA и типы шумных алертов.
-
-
-### Ключевые возможности
-
-- Интерактивный дашборд на Taipy GUI
-- Фильтрация по периоду, вердикту и критичности
-- KPI-метрики (общее количество, открытые, критические инциденты)
-- Визуализации:
-  - динамика инцидентов во времени
-  - нарушения SLA
-  - распределение по вердиктам
-  - наиболее шумные типы инцидентов
-  - критические типы инцидентов
-- Тёмная и светлая темы
+Проект реализует ряд аналитический дашбордов по инцидентам информационной безопасности:
+- SOC Incident Dashboard
+- ML Model Dashboard
+- -SHAP Dashboard- (в работе)
 
 ### Результаты
 
-- Готовый к запуску SOC-дашборд
+- Готовые к запуску SOC- и ML- дашборды
 - Воспроизводимое окружение через `uv`
 - Автоматический линтинг и форматирование кода (Ruff + GitHub Actions)
+- Тёмная и светлая темы
 
 ## Технологический Стэк
 
@@ -47,7 +35,7 @@
 ## Установка и запуск
 
 ### Предварительные требования
-- [Набор данных об инцидентах](https://disk.yandex.ru/d/waiZmiOzun8EZA/Datasets) (нужен файл `iavd_incidents_raw_target.parquet`)
+- [Набор данных об инцидентах](https://disk.yandex.ru/d/waiZmiOzun8EZA/Datasets) (нужны файлы формата parquet: `iavd_incidents_raw_target`, `iavd_incidents_raw3_target` и `MODEL_PREDICTIONS_target`)
 - [Python 3.12+](https://www.python.org/downloads/)
 - Пакетный менеджер [uv](https://github.com/astral-sh/uv)
 
@@ -71,13 +59,13 @@ uv sync
 
 ### 4. Запуск
 
-После запуска дашборд доступен на [localhost](http://localhost:5001/)
-
 #### 4.1 - Анализ карточек SOC
 
 ```commandline
 uv run --directory soc-dashboard python -m app
 ```
+
+После запуска дашборд доступен на [localhost:5001](http://localhost:5001/)
 
 #### 4.2 - Анализ инференса модели
 
@@ -85,7 +73,7 @@ uv run --directory soc-dashboard python -m app
 uv run --directory ml-dashboard python -m app
 ```
 
-После запуска дашборд доступен на [localhost](http://localhost:5002/)
+После запуска дашборд доступен на [localhost:5002](http://localhost:5002/)
 
 #### 4.3 - Анализ SHAP (todo)
 
@@ -93,7 +81,7 @@ uv run --directory ml-dashboard python -m app
 uv run --directory shap-dashboard python -m app
 ```
 
-После запуска дашборд доступен на [localhost](http://localhost:5003/)
+После запуска дашборд доступен на [localhost:5003](http://localhost:5003/)
 
 ## Тестирование
 Ruff (linting and formatting):

@@ -262,7 +262,7 @@ def confusion_matrix(m):
 
 
 def calibration_curve(df, n_bins=10):
-    title = "Калибровка вероятностей модели"
+    title = "Калибровка: вероятность модели и реальная частота"
 
     required = {"y", "y_pred_proba"}
 
