@@ -1,6 +1,6 @@
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data"
 SHAP_PATH = DATA_DIR / "shap_cards.csv"
 CARDS_PATH = DATA_DIR / "cards_practice.csv"
