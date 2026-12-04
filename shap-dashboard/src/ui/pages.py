@@ -49,3 +49,14 @@ with tgb.Page() as main_page:
             "и не причинно-следственную связь.",
             class_name="text-secondary",
         )
+
+    tgb.text("## Сравнение групп карточек", mode="md")
+    with tgb.layout(columns="1", class_name="chart-bottom-spacing"):
+        tgb.chart(figure="{outcome_chart}")
+        tgb.text(
+            "Положительный вклад сдвигает решение в сторону класса «инцидент», "
+            "отрицательный — в сторону класса «не инцидент». Сравнение групп показывает "
+            "направление влияния, но при двух карточках в каждой группе не является "
+            "статистически устойчивым обобщением.",
+            class_name="text-secondary",
+        )

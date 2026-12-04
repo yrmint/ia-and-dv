@@ -1,3 +1,5 @@
+import pandas as pd
+import plotly.express as px
 import plotly.graph_objects as go
 
 OUTCOME_ORDER = ["TP", "TN", "FP", "FN"]
@@ -67,3 +69,40 @@ def build_global_chart(shap_values, feature_columns, top_n=15):
         yaxis_title="",
     )
     return _style(fig, 460)
+
+
+def build_outcome_chart(shap_values, cards, feature_columns, top_n=10):
+    joined = cards[["EntityId", "outcome"]].merge(
+        shap_values[["EntityId", *feature_columns]],
+        on="EntityId",
+        how="left",
+        validate="one_to_one",
+    )
+    top_features = (
+        joined[feature_columns].abs().mean().sort_values(ascending=False).head(top_n).index
+    )
+    rows = []
+    for outcome in OUTCOME_ORDER:
+        group = joined.loc[joined["outcome"].eq(outcome)]
+        if group.empty:
+            continue
+        for feature in top_features:
+            rows.append({
+                "Результат": outcome,
+                "Признак": feature,
+                "Средний SHAP": group[feature].mean(),
+            })
+    frame = pd.DataFrame(rows)
+    fig = px.bar(
+        frame,
+        x="Средний SHAP",
+        y="Признак",
+        color="Результат",
+        barmode="group",
+        orientation="h",
+        category_orders={"Результат": OUTCOME_ORDER},
+        color_discrete_map=OUTCOME_COLORS,
+    )
+    fig.update_layout(title="Направление влияния признаков в группах TP / TN / FP / FN")
+    return _style(fig, 480)
+
