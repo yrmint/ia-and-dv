@@ -2,6 +2,7 @@
 from config import APP_TITLE
 from src.analytics.charts import build_charts
 from src.analytics.metrics import calculate_metrics
+from src.analytics.temporal import build_temporal_charts
 from src.analytics.thresholds import build_threshold_charts
 from src.data.loader import load_data
 from src.ui.pages import main_page
@@ -62,6 +63,15 @@ threshold_errors_chart = threshold_charts["errors"]
 confusion_chart = charts["confusion"]
 calibration_chart = charts["calibration"]
 missed_incidents_chart = charts["missed_incidents"]
+
+# Weekly model performance charts
+temporal_charts = build_temporal_charts(
+    predictions,
+    threshold=prediction_threshold,
+)
+
+temporal_quality_chart = temporal_charts["quality"]
+temporal_errors_chart = temporal_charts["errors"]
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
 gui.run(

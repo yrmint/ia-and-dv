@@ -119,3 +119,20 @@ with tgb.Page() as main_page:
              mode="md",)
     with tgb.part(lass_name="chart-bottom-spacing"):
         tgb.chart(figure="{missed_incidents_chart}")
+
+    # Weekly model performance
+    tgb.text(
+        "## Как меняется качество модели со временем?",
+        mode="md",
+    )
+
+    with tgb.layout(
+        columns="1",
+        columns__mobile="1",
+        gap="8px",
+    ):
+        with tgb.part(class_name="chart-bottom-spacing"):
+            tgb.chart(figure="{temporal_quality_chart}")
+
+        with tgb.part(class_name="chart-bottom-spacing"):
+            tgb.chart(figure="{temporal_errors_chart}")
