@@ -1,6 +1,5 @@
 import pandas as pd
-
-from config import CARDS_PATH, SHAP_PATH, SHAP_META_COLUMNS, TEAM_ID
+from config import CARDS_PATH, SHAP_META_COLUMNS, SHAP_PATH, TEAM_ID
 
 
 def load_data(

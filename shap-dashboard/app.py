@@ -1,5 +1,6 @@
 from config import APP_TITLE
 from src.data.loader import load_data
+from src.analytics.metrics import build_metrics
 from src.ui.pages import main_page
 from src.ui.themes import DARK_THEME, LIGHT_THEME
 from taipy.gui import Gui
@@ -7,9 +8,16 @@ from taipy.gui import Gui
 filters_open = False
 
 cards, shap_values, feature_columns = load_data()
-print(cards.head())
-print(shap_values.head())
-print(feature_columns)
+
+metrics = build_metrics(cards)
+
+metric_total = metrics["total"]
+metric_fn = metrics["fn"]
+metric_fp = metrics["fp"]
+metric_recall = f'{metrics["recall"]:.1%}'
+metric_precision = f'{metrics["precision"]:.1%}'
+metric_f1 = f'{metrics["f1"]:.1%}'
+metric_mean_probability = metrics["mean_probability"]
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
 gui.run(
