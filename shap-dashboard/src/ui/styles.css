@@ -1,0 +1,137 @@
+:root {
+    --soc-red: #C2413B;
+    --soc-orange: #d5721e;
+    --soc-muted: #64748B;
+}
+
+/* Header */
+.dashboard-header {
+    align-items: center;
+    margin-bottom: 0.25rem;
+}
+
+.dashboard-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.title-buttons-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.dashboard-title-group .text-secondary {
+    position: relative;
+    top: 5px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.text-secondary, .page-subtitle, .chart-note, .footnote {
+    color: var(--soc-muted);
+}
+
+/* Filters panel */
+.filters-content {
+    padding: 24px 28px 24px 20px;
+}
+
+.dash-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.dash-text {
+    text-align: center;
+    font-size: 18px;
+    margin-top: 12px;
+}
+
+/* metrics */
+.metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.metric-danger {
+    color: var(--soc-red);
+}
+
+.metric-warning {
+    color: var(--soc-orange);
+}
+
+.metrics-card {
+    margin-bottom: 8px;
+}
+
+.kpi-row {
+    margin-bottom: 1rem;
+}
+
+.kpi-card {
+    background: var(--color-paper);
+    border: 1px solid var(--color-paper-border);
+    border-radius: 10px;
+
+    padding: 0.9rem 1rem;
+    min-height: 84px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.error-rate-card {
+    background: var(--soc-red);
+    border-radius: 10px;
+
+    padding: 0.9rem 1rem;
+    min-height: 84px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.error-rate-card .kpi-label,
+.error-rate-card .metric-value {
+    color: #ffffff;
+}
+
+.kpi-label {
+    font-size: 1rem;
+    line-height: 1.4;
+
+    color: var(--text-secondary);
+
+    margin-bottom: 0.35rem;
+    opacity: 1;
+}
+
+/* Chart panels */
+.chart-bottom-spacing {
+    min-width: 0;
+    width: 100%;
+    margin-bottom: 0.75rem;
+}
+
+/* Responsive typography */
+@media (max-width: 900px) {
+    .metric-value {
+        font-size: 1.45rem;
+    }
+
+    .kpi-label {
+        font-size: 0.85rem;
+    }
+}
