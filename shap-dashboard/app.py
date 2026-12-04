@@ -1,4 +1,5 @@
 from config import APP_TITLE, DEFAULT_CARD_ID
+from src.analytics.charts import build_card_chart
 from src.analytics.metrics import build_metrics
 from src.data.loader import load_data
 from src.ui.pages import main_page
@@ -29,6 +30,7 @@ selected_card = next(
 )
 
 selected_entity_id = int(selected_card.split("—", 1)[0].strip())
+card_chart = build_card_chart(shap_values, selected_entity_id, feature_columns)
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
 gui.run(

@@ -26,7 +26,7 @@ with tgb.Page() as main_page:
             tgb.text("**F1**", mode="md", class_name="kpi-label")
             tgb.text("{metric_f1}", class_name="metric-value")
 
-    with tgb.part(class_name="chart-card"):
+    with tgb.layout(columns="1", class_name="chart-bottom-spacing"):
         tgb.text("Выберите карточку", mode="md")
         tgb.selector(
             value="{selected_card}",
@@ -35,3 +35,5 @@ with tgb.Page() as main_page:
             width="100%",
             on_change=on_card_change,
         )
+    with tgb.layout(columns="1", class_name="chart-bottom-spacing"):
+        tgb.chart(figure="{card_chart}")

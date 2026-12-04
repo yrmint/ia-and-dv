@@ -1,3 +1,6 @@
+from src.analytics.charts import build_card_chart
+
+
 def on_card_change(state, var_name, var_value):
     if var_name != "selected_card" or not var_value:
         return
@@ -8,3 +11,6 @@ def on_card_change(state, var_name, var_value):
         return
 
     state.selected_entity_id = entity_id
+    state.card_chart = build_card_chart(
+        state.shap_values, entity_id, state.feature_columns
+    )

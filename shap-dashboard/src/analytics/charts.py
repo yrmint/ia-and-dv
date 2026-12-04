@@ -1,0 +1,51 @@
+import plotly.graph_objects as go
+
+OUTCOME_ORDER = ["TP", "TN", "FP", "FN"]
+OUTCOME_COLORS = {"TP": "#64748B", "TN": "#94A3B8", "FP": "#D6964C", "FN": "#D64C4C"}
+
+
+def _style(fig, height=360):
+    fig.update_layout(
+        template="plotly_white",
+        height=height,
+        margin={"l": 12, "r": 12, "t": 64, "b": 12},
+        font={"family": "Inter, Arial, sans-serif", "size": 14},
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+    return fig
+
+
+def build_card_chart(shap_values, entity_id, feature_columns, top_n=12):
+    row = shap_values.loc[
+        shap_values["EntityId"].eq(entity_id),
+        feature_columns,
+    ].iloc[0].astype(float)
+
+    top = row.reindex(
+        row.abs().sort_values(ascending=False).head(top_n).index
+    )
+    top = top.sort_values()
+
+    colors = [
+        "#D64C4C" if value > 0 else "#64748B"
+        for value in top.values
+    ]
+
+    fig = go.Figure(go.Bar(
+        x=top.values,
+        y=top.index,
+        orientation="h",
+        marker_color=colors,
+        hovertemplate="%{y}<br>SHAP: %{x:+.4f}<extra></extra>",
+    ))
+
+    fig.add_vline(x=0, line_color="#64748B", line_width=1)
+
+    fig.update_layout(
+        title="Вклады признаков в решение выбранной карточки",
+        xaxis_title="SHAP-вклад (положительный — в сторону класса 1)",
+        yaxis_title="",
+    )
+
+    return _style(fig, 440)
