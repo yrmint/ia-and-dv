@@ -26,6 +26,8 @@ with tgb.Page() as main_page:
             tgb.text("**F1**", mode="md", class_name="kpi-label")
             tgb.text("{metric_f1}", class_name="metric-value")
 
+
+    tgb.text("## Объяснение отдельной карточки", mode="md")
     with tgb.layout(columns="1", class_name="chart-bottom-spacing"):
         tgb.text("Выберите карточку", mode="md")
         tgb.selector(
@@ -37,3 +39,13 @@ with tgb.Page() as main_page:
         )
     with tgb.layout(columns="1", class_name="chart-bottom-spacing"):
         tgb.chart(figure="{card_chart}")
+
+
+    tgb.text("## Что влияет на решение модели в целом?", mode="md")
+    with tgb.layout(columns="1", class_name="chart-bottom-spacing"):
+        tgb.chart(figure="{global_chart}")
+        tgb.text(
+            "Среднее |SHAP| показывает силу влияния признака, но не направление "
+            "и не причинно-следственную связь.",
+            class_name="text-secondary",
+        )

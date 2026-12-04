@@ -49,3 +49,21 @@ def build_card_chart(shap_values, entity_id, feature_columns, top_n=12):
     )
 
     return _style(fig, 440)
+
+
+def build_global_chart(shap_values, feature_columns, top_n=15):
+    importance = shap_values[feature_columns].abs().mean().sort_values(ascending=False).head(top_n)
+    importance = importance.sort_values()
+    fig = go.Figure(go.Bar(
+        x=importance.values,
+        y=importance.index,
+        orientation="h",
+        marker_color="#64748B",
+        hovertemplate="%{y}<br>Средний |SHAP|: %{x:.4f}<extra></extra>",
+    ))
+    fig.update_layout(
+        title="Глобальная важность признаков",
+        xaxis_title="Среднее абсолютное значение SHAP",
+        yaxis_title="",
+    )
+    return _style(fig, 460)
