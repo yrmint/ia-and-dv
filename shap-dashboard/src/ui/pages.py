@@ -1,5 +1,5 @@
 import taipy.gui.builder as tgb
-from src.ui.callbacks import refresh_dashboard, reset_filters, toggle_filters
+from src.ui.callbacks import on_card_change
 
 with tgb.Page() as main_page:
     with tgb.layout(columns="1 auto", class_name="dashboard-header"):
@@ -25,3 +25,13 @@ with tgb.Page() as main_page:
         with tgb.part(class_name="kpi-card"):
             tgb.text("**F1**", mode="md", class_name="kpi-label")
             tgb.text("{metric_f1}", class_name="metric-value")
+
+    with tgb.part(class_name="chart-card"):
+        tgb.text("Выберите карточку", mode="md")
+        tgb.selector(
+            value="{selected_card}",
+            lov="{card_options}",
+            dropdown=True,
+            width="100%",
+            on_change=on_card_change,
+        )

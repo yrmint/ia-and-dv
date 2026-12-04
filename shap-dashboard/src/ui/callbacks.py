@@ -1,10 +1,10 @@
-def toggle_filters(state):
-    state.filters_open = not state.filters_open
+def on_card_change(state, var_name, var_value):
+    if var_name != "selected_card" or not var_value:
+        return
 
+    try:
+        entity_id = int(str(var_value).split("—", 1)[0].strip())
+    except (ValueError, IndexError):
+        return
 
-def refresh_dashboard(state):
-    state.filters_open = False
-
-
-def reset_filters(state):
-    state.filters_open = False
+    state.selected_entity_id = entity_id

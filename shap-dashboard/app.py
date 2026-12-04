@@ -1,6 +1,6 @@
-from config import APP_TITLE
-from src.data.loader import load_data
+from config import APP_TITLE, DEFAULT_CARD_ID
 from src.analytics.metrics import build_metrics
+from src.data.loader import load_data
 from src.ui.pages import main_page
 from src.ui.themes import DARK_THEME, LIGHT_THEME
 from taipy.gui import Gui
@@ -18,6 +18,17 @@ metric_recall = f'{metrics["recall"]:.1%}'
 metric_precision = f'{metrics["precision"]:.1%}'
 metric_f1 = f'{metrics["f1"]:.1%}'
 metric_mean_probability = metrics["mean_probability"]
+
+card_options = [
+    f"{int(row.EntityId)} — {row.outcome} — {row.proba:.4f}"
+    for row in cards.itertuples()
+]
+selected_card = next(
+    (item for item in card_options if item.startswith(str(DEFAULT_CARD_ID))),
+    card_options[0] if card_options else "",
+)
+
+selected_entity_id = int(selected_card.split("—", 1)[0].strip())
 
 gui = Gui(page=main_page, css_file="src/ui/styles.css")
 gui.run(
