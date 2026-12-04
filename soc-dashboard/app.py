@@ -3,9 +3,6 @@ from src.analytics.charts import (
     critical_incident_types,
     incidents_over_time,
     noisy_incident_types,
-    resolution_time_by_type,
-    sla_violations_over_time,
-    verdict_distribution,
 )
 from src.analytics.metrics import calculate_metrics
 from src.data.loader import load_data
@@ -31,16 +28,10 @@ verdict_options = [
     "Решён",
     "Не решён",
     "Закрыт по совокупности инцидентов",
-    "Закрыт из родительской атаки"
+    "Закрыт из родительской атаки",
 ]
 
-criticality_options = [
-    "Критическая",
-    "Высокая",
-    "Средняя",
-    "Низкая",
-    "Отсутствует"
-]
+criticality_options = ["Критическая", "Высокая", "Средняя", "Низкая", "Отсутствует"]
 
 current_date = data["Дата закрытия (факт)"].max().strftime("%d.%m.%Y %H:%M:%S")
 
@@ -66,11 +57,8 @@ metric_median_resolve = metrics["median_resolve_time"]
 
 # plots
 time_chart = incidents_over_time(data)
-sla_chart = sla_violations_over_time(data)
-verdict_chart = verdict_distribution(data)
 noise_chart = noisy_incident_types(data)
 criticality_chart = critical_incident_types(data)
-resolve_time_chart = resolution_time_by_type(data)
 
 
 if __name__ == "__main__":
@@ -80,7 +68,7 @@ if __name__ == "__main__":
     )
     gui.run(
         title=APP_TITLE,
-        port=5000,
+        port=5001,
         dark_mode=True,
         light_theme=LIGHT_THEME,
         dark_theme=DARK_THEME,

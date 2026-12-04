@@ -1,4 +1,3 @@
-
 from src.analytics.charts import build_charts
 from src.analytics.filters import apply_filters
 from src.analytics.metrics import calculate_metrics
@@ -26,8 +25,11 @@ def refresh_dashboard(state):
 
     state.metric_total = m["total"]
     state.metric_labeled = m["labeled"]
-    state.metric_fn = m["fn"]
-    state.metric_fp = m["fp"]
+    state.metric_precision = format(round(m["precision"], 2), ".2f") if m["precision"] else "—"
+    state.metric_recall = format(round(m["recall"], 2), ".2f") if m["recall"] else "—"
+    state.metric_fnr = format(round(m["fnr"], 2), ".2f") if m["fnr"] else "—"
+    state.metric_fpr = format(round(m["fpr"], 2), ".2f") if m["fpr"] else "—"
+    state.metric_error_rate = format(round(m["error_rate"], 2), ".2f") if m["error_rate"] else "—"
 
     charts = build_charts(
         filtered,
@@ -43,6 +45,8 @@ def refresh_dashboard(state):
     state.threshold_errors_chart = threshold_charts["errors"]
 
     state.confusion_chart = charts["confusion"]
+    state.missed_incidents_chart = charts["missed_incidents"]
+    state.calibration_chart = charts["calibration"]
 
     # Update weekly model performance charts
     temporal_charts = build_temporal_charts(

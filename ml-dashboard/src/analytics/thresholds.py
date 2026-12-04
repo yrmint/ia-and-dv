@@ -1,4 +1,3 @@
-
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -27,9 +26,7 @@ def calculate_threshold_metrics(df, current_threshold=0.18):
     if evaluated.empty:
         return pd.DataFrame()
 
-    probabilities = pd.to_numeric(
-        evaluated["y_pred_proba"], errors="coerce"
-    )
+    probabilities = pd.to_numeric(evaluated["y_pred_proba"], errors="coerce")
 
     valid = probabilities.between(0, 1)
     probabilities = probabilities[valid].to_numpy(dtype=float)
@@ -38,19 +35,13 @@ def calculate_threshold_metrics(df, current_threshold=0.18):
     if not len(probabilities):
         return pd.DataFrame()
 
-    thresholds = np.unique(
-        np.r_[np.arange(101) / 100, current_threshold]
-    )
+    thresholds = np.unique(np.r_[np.arange(101) / 100, current_threshold])
 
     positive_scores = np.sort(probabilities[labels == 1])
     negative_scores = np.sort(probabilities[labels == 0])
 
-    fn = np.searchsorted(
-        positive_scores, thresholds, side="left"
-    )
-    tn = np.searchsorted(
-        negative_scores, thresholds, side="left"
-    )
+    fn = np.searchsorted(positive_scores, thresholds, side="left")
+    tn = np.searchsorted(negative_scores, thresholds, side="left")
 
     tp = len(positive_scores) - fn
     fp = len(negative_scores) - tn
@@ -59,29 +50,29 @@ def calculate_threshold_metrics(df, current_threshold=0.18):
     recall = _safe_divide(tp, tp + fn)
     f1 = _safe_divide(2 * tp, 2 * tp + fp + fn)
 
-    return pd.DataFrame({
-        "threshold": thresholds,
-        "tp": tp,
-        "tn": tn,
-        "fp": fp,
-        "fn": fn,
-        "precision": precision,
-        "recall": recall,
-        "f1": f1,
-    })
+    return pd.DataFrame(
+        {
+            "threshold": thresholds,
+            "tp": tp,
+            "tn": tn,
+            "fp": fp,
+            "fn": fn,
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
+        }
+    )
 
 
 def _threshold_style(fig, title, threshold):
-    fig = _style(fig, title, height=400)
+    fig = _style(fig, title, height=450)
 
     fig.add_vline(
         x=threshold,
         line_dash="dash",
         line_color="#64748B",
         annotation_text=f"Текущий порог: {threshold:.0%}",
-        annotation_position=(
-            "top right" if threshold <= 0.5 else "top left"
-        ),
+        annotation_position=("top right" if threshold <= 0.5 else "top left"),
     )
 
     fig.update_xaxes(
@@ -126,15 +117,17 @@ def build_threshold_charts(df, threshold=0.18):
     ]
 
     for column, name, color in quality_series:
-        quality.add_trace(go.Scatter(
-            x=results["threshold"],
-            y=results[column],
-            name=name,
-            mode="lines",
-            line={"color": color, "width": 2},
-            hovertemplate="%{y:.2%}<extra></extra>",
-            connectgaps=False,
-        ))
+        quality.add_trace(
+            go.Scatter(
+                x=results["threshold"],
+                y=results[column],
+                name=name,
+                mode="lines",
+                line={"color": color, "width": 2},
+                hovertemplate="%{y:.2%}<extra></extra>",
+                connectgaps=False,
+            )
+        )
 
     quality.add_hline(
         y=0.75,
@@ -158,14 +151,16 @@ def build_threshold_charts(df, threshold=0.18):
     ]
 
     for column, name, color in error_series:
-        errors.add_trace(go.Scatter(
-            x=results["threshold"],
-            y=results[column],
-            name=name,
-            mode="lines",
-            line={"color": color, "width": 2},
-            hovertemplate="%{y:,.0f}<extra></extra>",
-        ))
+        errors.add_trace(
+            go.Scatter(
+                x=results["threshold"],
+                y=results[column],
+                name=name,
+                mode="lines",
+                line={"color": color, "width": 2},
+                hovertemplate="%{y:,.0f}<extra></extra>",
+            )
+        )
 
     errors.update_yaxes(
         title="Количество событий",
@@ -173,10 +168,6 @@ def build_threshold_charts(df, threshold=0.18):
     )
 
     return {
-        "quality": _threshold_style(
-            quality, quality_title, threshold
-        ),
-        "errors": _threshold_style(
-            errors, errors_title, threshold
-        ),
+        "quality": _threshold_style(quality, quality_title, threshold),
+        "errors": _threshold_style(errors, errors_title, threshold),
     }
