@@ -108,6 +108,12 @@
     color: #ffffff;
 }
 
+.outcome-selector {
+    width: 20rem;
+    min-width: 20rem;
+    max-width: 20rem;
+}
+
 .kpi-label {
     font-size: 1rem;
     line-height: 1.4;
@@ -133,5 +139,50 @@
 
     .kpi-label {
         font-size: 0.85rem;
+    }
+}
+
+/* SHAP explanation metrics */
+
+.shap-kpi-detail {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin-top: 0.5rem;
+    opacity: 0.85;
+    overflow-wrap: anywhere;
+}
+
+.shap-kpi-feature {
+    font-size: clamp(1.05rem, 1.5vw, 1.5rem);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.shap-contrast-row {
+    margin-top: 0.75rem;
+}
+
+.shap-fp-card {
+    border-left: 4px solid var(--soc-orange);
+}
+
+.shap-fn-card {
+    border-left: 4px solid var(--soc-red);
+}
+
+.shap-kpi-note {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-top: 0.6rem;
+    opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+    .shap-kpi-feature {
+        font-size: 1.1rem;
+    }
+
+    .shap-kpi-detail {
+        font-size: 0.8rem;
     }
 }

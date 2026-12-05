@@ -103,6 +103,6 @@ def build_outcome_chart(shap_values, cards, feature_columns, top_n=10):
         category_orders={"Результат": OUTCOME_ORDER},
         color_discrete_map=OUTCOME_COLORS,
     )
-    fig.update_layout(title="Направление влияния признаков в группах TP / TN / FP / FN")
+    fig.update_layout(title="Направление влияния признаков в группах")
     return _style(fig, 480)
 
