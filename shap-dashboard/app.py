@@ -26,7 +26,8 @@ def format_contrast(contrast):
     return feature, detail
 
 
-filters_open = False
+outcome_options = ["TP", "FP", "TN", "FN"]
+selected_outcomes = ["TP", "FP", "TN", "FN"]
 
 cards, shap_values, feature_columns = load_data()
 
@@ -38,8 +39,8 @@ metrics = build_explanation_metrics(
 
 metric_total = metrics["total"]
 
-metric_explained = (
-    f"{metrics['explained']} / {metrics['total']}"
+metric_selected = (
+    f"{metrics['selected']} / {metrics['total']}"
 )
 
 metric_coverage_detail = (

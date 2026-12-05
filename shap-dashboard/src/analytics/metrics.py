@@ -89,15 +89,16 @@ def build_explanation_metrics(
         joined["_merge"].eq("both") & finite_mask
     ].copy()
 
-    total = len(cards)
-    explained = len(valid)
+    # hardcoded total number of cards in group. not great but will do
+    total = 8
+    selected = len(cards)
 
-    coverage = explained / total if total else 0.0
+    coverage = selected / total if selected else 0.0
 
     top_feature = None
     top3_share = None
 
-    if explained and features:
+    if selected and features:
         importance = (
             valid[features]
             .abs()
@@ -153,7 +154,7 @@ def build_explanation_metrics(
 
     return {
         "total": total,
-        "explained": explained,
+        "selected": selected,
         "coverage": coverage,
         "feature_count": len(features),
         "top_feature": top_feature,

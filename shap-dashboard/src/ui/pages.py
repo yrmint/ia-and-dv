@@ -1,5 +1,5 @@
 import taipy.gui.builder as tgb
-from src.ui.callbacks import on_card_change
+from src.ui.callbacks import on_card_change, refresh_dashboard
 
 with tgb.Page() as main_page:
 
@@ -17,7 +17,7 @@ with tgb.Page() as main_page:
             )
 
             tgb.text(
-                "Команда: 10 · Карточек: {metric_total}",
+                "Команда: 10 · Всего карточек: {metric_total}",
                 class_name="text-secondary",
             )
 
@@ -25,6 +25,15 @@ with tgb.Page() as main_page:
             columns="auto auto",
             class_name="title-buttons-group",
         ):
+            tgb.selector(
+                value="{selected_outcomes}",
+                lov="{outcome_options}",
+                multiple=True,
+                dropdown=True,
+                label="Тип результата",
+                class_name="outcome-selector",
+                on_change=refresh_dashboard,
+            )
             tgb.toggle(
                 theme=True,
                 class_name="relative nolabel theme-toggle",
@@ -39,13 +48,13 @@ with tgb.Page() as main_page:
             with tgb.part(class_name="kpi-card"):
 
                 tgb.text(
-                    "**Карточки с SHAP**",
+                    "**Выбрано карточек**",
                     mode="md",
                     class_name="kpi-label",
                 )
 
                 tgb.text(
-                    "{metric_explained}",
+                    "{metric_selected}",
                     class_name="metric-value",
                 )
 
@@ -149,6 +158,13 @@ with tgb.Page() as main_page:
             "Допустимая абсолютная ошибка: 10⁻⁶. "
             "Совпадение подтверждает численную согласованность, "
             "но не правильность прогноза.",
+            class_name="shap-kpi-note",
+        )
+
+        tgb.text(
+            "Метрики \"Различие FP / TP\" и "
+            "\"Различие FN / TN\" при изменении типа результата "
+            "не пересчитываются.",
             class_name="shap-kpi-note",
         )
 

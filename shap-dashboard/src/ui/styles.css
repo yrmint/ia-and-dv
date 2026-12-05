@@ -108,6 +108,12 @@
     color: #ffffff;
 }
 
+.outcome-selector {
+    width: 20rem;
+    min-width: 20rem;
+    max-width: 20rem;
+}
+
 .kpi-label {
     font-size: 1rem;
     line-height: 1.4;
