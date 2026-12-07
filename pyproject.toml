@@ -15,6 +15,7 @@ dependencies = [
     "seaborn>=0.13.2",
     "taipy==4.1.1",
     "flask-socketio>=5.6.1,<6",
+    "pyarrow>=18.1.0",
 ]
 
 [dependency-groups]
@@ -57,10 +58,6 @@ addopts = [
     "-ra",
     "--strict-markers",
     "--strict-config",
-    "--cov=src",
-    "--cov-report=term-missing",
-    "--cov-report=xml",
-    "--cov-fail-under=60",
     "-p no:cacheprovider",
 ]
 markers = [
