@@ -1,0 +1,35 @@
+{
+  "name": "SOC incidents schema contract",
+  "version": "1.0",
+  "description": "Initial structural contract for the SOC incidents dataset.",
+  "required_columns": [
+    "EntityId",
+    "Создан",
+    "Фаза реагирования",
+    "Вердикт",
+    "Критичность",
+    "Источник инцидента",
+    "Тип инцидента"
+  ],
+  "expected_types": {
+    "EntityId": [
+      "string",
+      "integer"
+    ],
+    "Создан": "timestamp",
+    "Фаза реагирования": "string",
+    "Вердикт": "string",
+    "Критичность": "string",
+    "Источник инцидента": "string",
+    "Тип инцидента": "string"
+  },
+  "optional_columns": [
+    "Дата",
+    "Дата закрытия (факт) / Дата закрытия",
+    "Hostname Цели",
+    "Правило корреляции SIEM",
+    "Количество событий",
+    "Ответственный"
+  ],
+  "fail_on_extra_columns": false
+}
