@@ -75,7 +75,7 @@ uv run --directory ml-dashboard python -m app
 
 После запуска дашборд доступен на [localhost:5002](http://localhost:5002/)
 
-#### 4.3 - Анализ SHAP (todo)
+#### 4.3 - Анализ SHAP
 
 ```commandline
 uv run --directory shap-dashboard python -m app
