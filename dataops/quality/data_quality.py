@@ -3,8 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -344,7 +343,7 @@ def run_data_quality(
 
     report = {
         "batch_id": batch_id,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "source_file": str(source),
         "source_rows": source_rows,
         "source_columns_count": source_columns,
