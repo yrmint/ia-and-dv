@@ -13,10 +13,14 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         raise ValueError("days must be either 7 or 30")
 
     data = df.copy()
+
+    # Единый тип дат: datetime64[ns, UTC].
     data["registered_at"] = pd.to_datetime(
         data["registered_at"],
         errors="coerce",
+        utc=True,
     )
+
     data = data.dropna(subset=["registered_at"])
 
     if data.empty:
@@ -28,37 +32,54 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
     end_date = data["registered_at"].max()
 
     data["period_start"] = start_date + (
-        (data["registered_at"] - start_date).dt.days // days
+            (data["registered_at"] - start_date).dt.days // days
     ) * pd.Timedelta(days=days)
 
-    data.groupby("period_start").size().reset_index(name="incidents")
-
+    # Диапазон должен иметь ту же временную зону, что и period_start.
     period_range = pd.date_range(
         start=start_date,
         end=end_date,
         freq=f"{days}D",
+        tz=start_date.tz,
     )
 
-    # Классифицируем вердикты. Неизвестные и пустые значения относятся к категории «Прочие».
+    # Классификация вердиктов.
     verdict_col = "Вердикт" if "Вердикт" in data.columns else "verdict"
+
     if verdict_col in data.columns:
-        verdict = data[verdict_col].fillna("").astype(str).str.strip().str.casefold()
+        verdict = (
+            data[verdict_col]
+            .fillna("")
+            .astype(str)
+            .str.strip()
+            .str.casefold()
+        )
     else:
         verdict = pd.Series("", index=data.index, dtype="object")
 
     data["verdict_category"] = verdict.map(
         {
             "решён": "True Positive (TP)",
+            "решен": "True Positive (TP)",
             "false positive": "False Positive (FP)",
         }
     ).fillna("Прочие")
 
-    categories = ["True Positive (TP)", "False Positive (FP)", "Прочие"]
+    categories = [
+        "True Positive (TP)",
+        "False Positive (FP)",
+        "Прочие",
+    ]
+
     verdict_counts = (
         data.groupby(["period_start", "verdict_category"])
         .size()
         .unstack(fill_value=0)
-        .reindex(index=period_range, columns=categories, fill_value=0)
+        .reindex(
+            index=period_range,
+            columns=categories,
+            fill_value=0,
+        )
     )
 
     total_counts = (
@@ -67,11 +88,19 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         .reindex(period_range, fill_value=0)
     )
 
-    # Считаем нарушения SLA как абсолютное количество инцидентов в периоде.
+    # Количество нарушений SLA.
     sla_col = "SLA просрочен (взятие в работу)"
+
     if sla_col in data.columns:
-        sla_values = data[sla_col].astype("string").str.strip().str.casefold()
+        sla_values = (
+            data[sla_col]
+            .astype("string")
+            .str.strip()
+            .str.casefold()
+        )
+
         sla_violated = sla_values.isin({"true", "1", "yes", "да"})
+
         sla_counts = (
             data.loc[sla_violated]
             .groupby("period_start")
@@ -82,6 +111,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         sla_counts = pd.Series(0, index=period_range, dtype="int64")
 
     colors = get_plot_colors()
+
     category_colors = {
         "False Positive (FP)": colors["blue"],
         "True Positive (TP)": colors["green"],
@@ -90,7 +120,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
 
     fig = go.Figure()
 
-    # Режим 1: состав инцидентов по вердиктам (столбцы с накоплением).
+    # Режим 1: состав инцидентов по вердиктам.
     for category in categories:
         fig.add_trace(
             go.Bar(
@@ -99,13 +129,11 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 name=category,
                 marker_color=category_colors[category],
                 visible=True,
-                hovertemplate=(
-                    f"{category}: %{{y}}<extra></extra>"
-                ),
+                hovertemplate=f"{category}: %{{y}}<extra></extra>",
             )
         )
 
-    # Режим 2: общее число инцидентов и число нарушений SLA.
+    # Режим 2: общее число инцидентов и нарушения SLA.
     fig.add_trace(
         go.Bar(
             x=period_range,
@@ -119,6 +147,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             ),
         )
     )
+
     fig.add_trace(
         go.Bar(
             x=period_range,
@@ -133,8 +162,12 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         )
     )
 
-    title_by_verdict = f"Количество инцидентов по вердиктам за каждые {days} дней"
-    title_incidents_sla = f"Инциденты и нарушения SLA за каждые {days} дней"
+    title_by_verdict = (
+        f"Количество инцидентов по вердиктам за каждые {days} дней"
+    )
+    title_incidents_sla = (
+        f"Инциденты и нарушения SLA за каждые {days} дней"
+    )
 
     fig.update_layout(
         title=title_by_verdict,
@@ -171,8 +204,12 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                             {
                                 "title": title_by_verdict,
                                 "barmode": "stack",
-                                "yaxis": {"title": "Количество инцидентов"},
-                                "legend": {"title": {"text": "Вердикт"}},
+                                "yaxis": {
+                                    "title": "Количество инцидентов"
+                                },
+                                "legend": {
+                                    "title": {"text": "Вердикт"}
+                                },
                             },
                         ],
                     },
@@ -184,8 +221,12 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                             {
                                 "title": title_incidents_sla,
                                 "barmode": "group",
-                                "yaxis": {"title": "Количество инцидентов"},
-                                "legend": {"title": {"text": "Показатель"}},
+                                "yaxis": {
+                                    "title": "Количество инцидентов"
+                                },
+                                "legend": {
+                                    "title": {"text": "Показатель"}
+                                },
                             },
                         ],
                     },
@@ -213,7 +254,13 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
 
     data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
-    data[verdict_col] = data[verdict_col].fillna("Не указано").astype(str)
+    data[verdict_col] = (
+        data[verdict_col]
+        .fillna("Не указано")
+        .astype(str)
+        .str.strip()
+        .str.casefold()
+    )
 
     summary = (
         data.groupby(type_col)
@@ -221,7 +268,7 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
             total=(verdict_col, "size"),
             false_positive=(
                 verdict_col,
-                lambda values: (values == "False Positive").sum(),
+                lambda values: (values == "false positive").sum(),
             ),
         )
         .reset_index()
@@ -314,7 +361,13 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
 
     data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
-    data[criticality_col] = data[criticality_col].fillna("Отсутствует").astype(str)
+    data[criticality_col] = (
+        data[criticality_col]
+        .fillna("Отсутствует")
+        .astype(str)
+        .str.strip()
+        .str.casefold()
+    )
 
     summary = (
         data.groupby(type_col)
@@ -322,11 +375,11 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
             total=(criticality_col, "size"),
             critical=(
                 criticality_col,
-                lambda values: (values == "Критическая").sum(),
+                lambda values: (values == "критическая").sum(),
             ),
             high=(
                 criticality_col,
-                lambda values: (values == "Высокая").sum(),
+                lambda values: (values == "высокая").sum(),
             ),
         )
         .reset_index()
