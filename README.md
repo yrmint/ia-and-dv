@@ -14,11 +14,11 @@
 Проект реализует ряд аналитический дашбордов по инцидентам информационной безопасности:
 - SOC Incident Dashboard
 - ML Model Dashboard
-- -SHAP Dashboard- (в работе)
+- SHAP Dashboard
 
 ### Результаты
 
-- Готовые к запуску SOC- и ML- дашборды
+- Готовые к запуску SOC-, ML- и SHAP- дашборды
 - Воспроизводимое окружение через `uv`
 - Автоматический линтинг и форматирование кода (Ruff + GitHub Actions)
 - Тёмная и светлая темы
@@ -75,7 +75,7 @@ uv run --directory ml-dashboard python -m app
 
 После запуска дашборд доступен на [localhost:5002](http://localhost:5002/)
 
-#### 4.3 - Анализ SHAP (todo)
+#### 4.3 - Анализ SHAP
 
 ```commandline
 uv run --directory shap-dashboard python -m app

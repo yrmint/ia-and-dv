@@ -45,6 +45,7 @@ def refresh_dashboard(state):
 
     state.confusion_chart = charts["confusion"]
     state.missed_incidents_chart = charts["missed_incidents"]
+    state.calibration_chart = charts["calibration"]
 
     state.filters_open = False
 
