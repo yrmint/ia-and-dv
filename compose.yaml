@@ -1,0 +1,43 @@
+
+name: ia-and-dv
+
+services:
+
+  soc-dashboard:
+    image: ia-and-dv/dashboard:debug
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["soc"]
+    container_name: soc-dashboard
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped
+
+  ml-dashboard:
+    image: ia-and-dv/dashboard:debug
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["ml"]
+    container_name: ml-dashboard
+    ports:
+      - "5002:5002"
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped
+
+  shap-dashboard:
+    image: ia-and-dv/dashboard:debug
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["shap"]
+    container_name: shap-dashboard
+    ports:
+      - "5003:5003"
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped
