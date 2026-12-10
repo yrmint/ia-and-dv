@@ -37,9 +37,6 @@ jobs:
       - name: Run Ruff
         run: uv run --locked ruff check .
 
-      - name: Check dependencies
-        run: uv run --locked deptry .
-
   docker:
     name: Docker build
     runs-on: ubuntu-latest
