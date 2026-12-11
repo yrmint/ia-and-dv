@@ -12,7 +12,16 @@ from taipy.gui import Gui
 
 # data
 data = load_data()
-queue = data.copy()
+
+status = data["status"].fillna("").astype(str)
+
+open_mask = status.str.contains(
+    r"Новый|В работе|Ожидание",
+    regex=True,
+    na=False,
+)
+
+queue = data.loc[open_mask].copy().reset_index(drop=True)
 
 
 # interface initial state

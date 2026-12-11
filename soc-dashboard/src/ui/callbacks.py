@@ -134,7 +134,19 @@ def refresh_dashboard(state, var_name=None, var_value=None):
     state.noise_chart = noisy_incident_types(filtered)
     state.criticality_chart = critical_incident_types(filtered)
 
-    state.queue = filtered.reset_index(drop=True)
+    status = filtered["status"].fillna("").astype(str)
+
+    open_mask = status.str.contains(
+        r"Новый|В работе|Ожидание",
+        regex=True,
+        na=False,
+    )
+
+    state.queue = (
+        filtered.loc[open_mask]
+        .copy()
+        .reset_index(drop=True)
+    )
 
     if state.selected_incident_id is not None:
         ids = state.queue["ID"].tolist()
@@ -174,7 +186,7 @@ def on_queue_action(state, var_name, payload):
 
     incident = state.queue.iloc[index]
 
-    state.selected_incident_id = incident["ID"]
+    state.selected_incident_id = incident["EntityId"]
     state.details_text = _build_incident_details(incident)
     state.details_open = True
 
