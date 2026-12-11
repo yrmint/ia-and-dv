@@ -92,7 +92,7 @@ with tgb.Page() as main_page:
         with tgb.part(class_name="kpi-card"):
             tgb.text("FPR", class_name="kpi-label")
             tgb.text("{metric_fpr}", class_name="kpi-value metric-warning")
-    
+
         with tgb.part(class_name="error-rate-card"):
             tgb.text("Error rate", class_name="kpi-label")
             tgb.text("{metric_error_rate}", class_name="kpi-value")
