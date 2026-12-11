@@ -52,10 +52,10 @@
 }
 
 /* metrics */
-.metric-value {
-    font-size: 1.8rem;
-    font-weight: 700;
-    line-height: 1.25;
+.kpi-value {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    font-weight: 600;
 }
 
 .metric-danger {
@@ -79,7 +79,7 @@
     border: 1px solid var(--color-paper-border);
     border-radius: 10px;
 
-    padding: 0.9rem 1rem;
+    padding: 0.75rem;
     min-height: 84px;
 
     display: flex;
@@ -91,9 +91,10 @@
 
 .error-rate-card {
     background: var(--soc-red);
+    border: 1px solid var(--soc-red);
     border-radius: 10px;
 
-    padding: 0.9rem 1rem;
+    padding: 0.75rem;
     min-height: 84px;
 
     display: flex;
@@ -104,12 +105,12 @@
 }
 
 .error-rate-card .kpi-label,
-.error-rate-card .metric-value {
+.error-rate-card .kpi-value {
     color: #ffffff;
 }
 
 .kpi-label {
-    font-size: 1rem;
+    font-size: 1.5rem;
     line-height: 1.4;
 
     color: var(--text-secondary);
@@ -127,11 +128,15 @@
 
 /* Responsive typography */
 @media (max-width: 900px) {
-    .metric-value {
+    .kpi-value {
         font-size: 1.45rem;
     }
 
     .kpi-label {
         font-size: 0.85rem;
+    }
+
+    .dashboard-title-group {
+        flex-wrap: wrap;
     }
 }

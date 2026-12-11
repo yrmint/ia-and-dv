@@ -72,23 +72,30 @@ with tgb.Page() as main_page:
                     on_action=reset_filters,
                 )
 
-    # metrics
-    with tgb.part("card", class_name="kpi-row"), tgb.layout(columns="1 1 1 1 1"):
+    with tgb.layout(
+            columns="1 1 1 1 1",
+            gap="0.75rem",
+            class_name="kpi-row",
+    ):
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**Precision**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_precision}", class_name="metric-value")
+            tgb.text("Precision", class_name="kpi-label")
+            tgb.text("{metric_precision}", class_name="kpi-value")
+
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**Recall**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_recall}", class_name="metric-value")
+            tgb.text("Recall", class_name="kpi-label")
+            tgb.text("{metric_recall}", class_name="kpi-value")
+
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**FNR**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_fnr}", class_name="metric-value metric-danger")
+            tgb.text("FNR", class_name="kpi-label")
+            tgb.text("{metric_fnr}", class_name="kpi-value metric-danger")
+
         with tgb.part(class_name="kpi-card"):
-            tgb.text("**FPR**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_fpr}", class_name="metric-value metric-warning")
+            tgb.text("FPR", class_name="kpi-label")
+            tgb.text("{metric_fpr}", class_name="kpi-value metric-warning")
+    
         with tgb.part(class_name="error-rate-card"):
-            tgb.text("**Error rate**", mode="md", class_name="kpi-label")
-            tgb.text("{metric_error_rate}", class_name="metric-value")
+            tgb.text("Error rate", class_name="kpi-label")
+            tgb.text("{metric_error_rate}", class_name="kpi-value")
 
     # charts
     with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
