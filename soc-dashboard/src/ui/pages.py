@@ -135,6 +135,7 @@ with tgb.Page() as main_page:
         "{details_open}",
         title="Карточка инцидента",
         on_action=close_details,
+        class_name="incident-dialog",
     ):
         tgb.text(
             "{details_text}",
