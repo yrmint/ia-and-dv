@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import logging
 from datetime import UTC, datetime
@@ -33,7 +34,9 @@ def _normalize_text_columns(df: pd.DataFrame) -> pd.DataFrame:
     return result
 
 
-def _apply_aliases(df: pd.DataFrame, aliases: dict[str, list[str]]) -> tuple[pd.DataFrame, dict[str, str]]:
+def _apply_aliases(
+    df: pd.DataFrame, aliases: dict[str, list[str]]
+) -> tuple[pd.DataFrame, dict[str, str]]:
     result = df.copy()
     applied: dict[str, str] = {}
     for canonical, candidates in aliases.items():
@@ -45,7 +48,6 @@ def _apply_aliases(df: pd.DataFrame, aliases: dict[str, list[str]]) -> tuple[pd.
                 applied[candidate] = canonical
                 break
     return result, applied
-
 
 
 def _normalize_types(
@@ -113,7 +115,9 @@ def _normalize_types(
             seconds_values = original.where(~is_ms)
             milliseconds_values = original.where(is_ms)
             seconds_dt = pd.to_datetime(seconds_values, unit="s", errors="coerce", utc=True)
-            milliseconds_dt = pd.to_datetime(milliseconds_values, unit="ms", errors="coerce", utc=True)
+            milliseconds_dt = pd.to_datetime(
+                milliseconds_values, unit="ms", errors="coerce", utc=True
+            )
             result[column] = seconds_dt.combine_first(milliseconds_dt)
         else:
             result[column] = pd.to_datetime(
@@ -121,8 +125,14 @@ def _normalize_types(
             )
 
     truthy = {
-        "true": True, "1": True, "да": True, "yes": True,
-        "false": False, "0": False, "нет": False, "no": False,
+        "true": True,
+        "1": True,
+        "да": True,
+        "yes": True,
+        "false": False,
+        "0": False,
+        "нет": False,
+        "no": False,
     }
     for column in contract.get("boolean_columns", []):
         if column in result.columns:
@@ -133,7 +143,6 @@ def _normalize_types(
             result[column] = converted
 
     return result, conversion_failures, epoch_values, sentinel_replacements
-
 
 
 def _feature_stats(df: pd.DataFrame, top_categories: int) -> list[dict[str, Any]]:
@@ -153,23 +162,27 @@ def _feature_stats(df: pd.DataFrame, top_categories: int) -> list[dict[str, Any]
         if pd.api.types.is_timedelta64_dtype(series):
             if len(non_null):
                 seconds = non_null.dt.total_seconds()
-                item.update({
-                    "min": str(non_null.min()),
-                    "max": str(non_null.max()),
-                    "mean_seconds": float(seconds.mean()),
-                    "median_seconds": float(seconds.median()),
-                    "negative_count": int((seconds < 0).sum()),
-                })
+                item.update(
+                    {
+                        "min": str(non_null.min()),
+                        "max": str(non_null.max()),
+                        "mean_seconds": float(seconds.mean()),
+                        "median_seconds": float(seconds.median()),
+                        "negative_count": int((seconds < 0).sum()),
+                    }
+                )
         elif pd.api.types.is_numeric_dtype(series):
             if len(non_null):
-                item.update({
-                    "min": _json_value(non_null.min()),
-                    "max": _json_value(non_null.max()),
-                    "mean": _json_value(non_null.mean()),
-                    "median": _json_value(non_null.median()),
-                    "std": _json_value(non_null.std()),
-                    "negative_count": int((non_null < 0).sum()),
-                })
+                item.update(
+                    {
+                        "min": _json_value(non_null.min()),
+                        "max": _json_value(non_null.max()),
+                        "mean": _json_value(non_null.mean()),
+                        "median": _json_value(non_null.median()),
+                        "std": _json_value(non_null.std()),
+                        "negative_count": int((non_null < 0).sum()),
+                    }
+                )
         elif pd.api.types.is_datetime64_any_dtype(series):
             if len(non_null):
                 item["min"] = _json_value(non_null.min())
@@ -232,7 +245,9 @@ def run_data_quality(
 
     exact_duplicates = int(accepted.duplicated().sum())
     accepted = accepted.drop_duplicates().copy()
-    duplicate_entity_ids = int(accepted["EntityId"].duplicated(keep=False).sum()) if "EntityId" in accepted else 0
+    duplicate_entity_ids = (
+        int(accepted["EntityId"].duplicated(keep=False).sum()) if "EntityId" in accepted else 0
+    )
 
     explicit_drop = [c for c in contract.get("explicit_drop_columns", []) if c in accepted.columns]
     accepted = accepted.drop(columns=explicit_drop)
@@ -243,6 +258,10 @@ def run_data_quality(
     _write_parquet(accepted, output_dir / "cleaned.parquet")
     if not rejected.empty:
         _write_parquet(rejected, output_dir / "rejected_rows.parquet")
+    else:
+        # A rerun for the same batch must not retain a stale rejection artifact.
+        with contextlib.suppress(FileNotFoundError):
+            (output_dir / "rejected_rows.parquet").unlink()
 
     feature_tables: dict[str, dict[str, Any]] = {}
     feature_stats: list[dict[str, Any]] = []
@@ -262,7 +281,9 @@ def run_data_quality(
         table = accepted.loc[:, list(dict.fromkeys(present))].copy()
         dropped_constants: list[str] = []
         if contract.get("drop_constant_columns_from_feature_tables", False):
-            dropped_constants = [c for c in table.columns if c != "EntityId" and table[c].nunique(dropna=True) <= 1]
+            dropped_constants = [
+                c for c in table.columns if c != "EntityId" and table[c].nunique(dropna=True) <= 1
+            ]
             table = table.drop(columns=dropped_constants)
         _write_parquet(table, output_dir / "features" / f"{group_name}.parquet")
         feature_tables[group_name] = {
@@ -284,62 +305,105 @@ def run_data_quality(
 
     # Business-rule checks are warnings; only missing EntityId/Создан cause row rejection.
     checks: list[dict[str, Any]] = []
-    checks.append({"check": "required_row_fields_present", "status": "pass", "invalid_rows": int(invalid_mask.sum())})
-    checks.append({"check": "exact_duplicate_rows", "status": "warning" if exact_duplicates else "pass", "count": exact_duplicates})
-    checks.append({"check": "duplicate_entity_ids", "status": "warning" if duplicate_entity_ids else "pass", "rows_in_duplicate_groups": duplicate_entity_ids})
+    checks.append(
+        {
+            "check": "required_row_fields_present",
+            "status": "pass",
+            "invalid_rows": int(invalid_mask.sum()),
+        }
+    )
+    checks.append(
+        {
+            "check": "exact_duplicate_rows",
+            "status": "warning" if exact_duplicates else "pass",
+            "count": exact_duplicates,
+        }
+    )
+    checks.append(
+        {
+            "check": "duplicate_entity_ids",
+            "status": "warning" if duplicate_entity_ids else "pass",
+            "rows_in_duplicate_groups": duplicate_entity_ids,
+        }
+    )
     for column, count in conversion_failures.items():
-        checks.append({"check": f"type_conversion:{column}", "status": "warning" if count else "pass", "failed_values": count})
+        checks.append(
+            {
+                "check": f"type_conversion:{column}",
+                "status": "warning" if count else "pass",
+                "failed_values": count,
+            }
+        )
 
     for column in contract.get("numeric_columns", []):
         if column in accepted.columns:
             negatives = int((accepted[column].dropna() < 0).sum())
-            checks.append({"check": f"non_negative:{column}", "status": "warning" if negatives else "pass", "negative_values": negatives})
+            checks.append(
+                {
+                    "check": f"non_negative:{column}",
+                    "status": "warning" if negatives else "pass",
+                    "negative_values": negatives,
+                }
+            )
 
     for column in contract.get("duration_columns", {}):
         if column in accepted.columns:
             negatives = int((accepted[column].dropna() < pd.Timedelta(0)).sum())
-            checks.append({
-                "check": f"non_negative_duration_ms:{column}",
-                "status": "warning" if negatives else "pass",
-                "negative_values": negatives,
-                "unit_converted_from": "milliseconds",
-                "epoch_timestamp_values_separated": epoch_values.get(column, 0),
-            })
+            checks.append(
+                {
+                    "check": f"non_negative_duration_ms:{column}",
+                    "status": "warning" if negatives else "pass",
+                    "negative_values": negatives,
+                    "unit_converted_from": "milliseconds",
+                    "epoch_timestamp_values_separated": epoch_values.get(column, 0),
+                }
+            )
             if epoch_values.get(column, 0):
-                checks.append({
-                    "check": f"epoch_values_in_duration_field:{column}",
-                    "status": "warning",
-                    "count": epoch_values[column],
-                    "action": f"Moved to {column}__epoch_datetime; duration value set to null",
-                })
+                checks.append(
+                    {
+                        "check": f"epoch_values_in_duration_field:{column}",
+                        "status": "warning",
+                        "count": epoch_values[column],
+                        "action": f"Moved to {column}__epoch_datetime; duration value set to null",
+                    }
+                )
 
     for rule in contract.get("date_order_checks", []):
         column, reference = rule["column"], rule["reference"]
         if column in accepted.columns and reference in accepted.columns:
-            invalid_order = int((
-                accepted[column].notna()
-                & accepted[reference].notna()
-                & (accepted[column] < accepted[reference])
-            ).sum())
-            checks.append({
-                "check": f"date_not_before:{column}:{reference}",
-                "status": "warning" if invalid_order else "pass",
-                "invalid_rows": invalid_order,
-            })
+            invalid_order = int(
+                (
+                    accepted[column].notna()
+                    & accepted[reference].notna()
+                    & (accepted[column] < accepted[reference])
+                ).sum()
+            )
+            checks.append(
+                {
+                    "check": f"date_not_before:{column}:{reference}",
+                    "status": "warning" if invalid_order else "pass",
+                    "invalid_rows": invalid_order,
+                }
+            )
 
     phase_column = "Фаза реагирования"
     close_column = contract.get("closed_phase_date_column")
     if phase_column in accepted.columns and close_column in accepted.columns:
         closed_values = set(contract.get("closed_phase_values", []))
-        is_closed = accepted[phase_column].astype("string").str.split("~~\\|\\|~~").apply(
-            lambda parts: any(part.strip() in closed_values for part in parts)
+        is_closed = (
+            accepted[phase_column]
+            .astype("string")
+            .str.split("~~\\|\\|~~")
+            .apply(lambda parts: any(part.strip() in closed_values for part in parts))
         )
         missing_close = int((is_closed & accepted[close_column].isna()).sum())
-        checks.append({
-            "check": f"closed_phase_missing_date:{close_column}",
-            "status": "warning" if missing_close else "pass",
-            "rows": missing_close,
-        })
+        checks.append(
+            {
+                "check": f"closed_phase_missing_date:{close_column}",
+                "status": "warning" if missing_close else "pass",
+                "rows": missing_close,
+            }
+        )
 
     report = {
         "batch_id": batch_id,
@@ -354,7 +418,9 @@ def run_data_quality(
         "required_row_fields": contract.get("required_row_fields", []),
         "missing_required_columns": absent_required,
         "applied_column_aliases": aliases_applied,
-        "all_null_columns_removed": all_null_columns if contract.get("drop_all_null_columns_from_cleaned", True) else [],
+        "all_null_columns_removed": all_null_columns
+        if contract.get("drop_all_null_columns_from_cleaned", True)
+        else [],
         "explicitly_dropped_columns": explicit_drop,
         "feature_tables": feature_tables,
         "checks": checks,
@@ -368,14 +434,20 @@ def run_data_quality(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SOC Data Quality and dashboard feature extraction")
+    parser = argparse.ArgumentParser(
+        description="SOC Data Quality and dashboard feature extraction"
+    )
     parser.add_argument("--source", type=Path, required=True, help="Path to raw source.parquet")
-    parser.add_argument("--contract", type=Path, default=Path("dataops/config/data_quality_contract.json"))
+    parser.add_argument(
+        "--contract", type=Path, default=Path("dataops/config/data_quality_contract.json")
+    )
     parser.add_argument("--output-dir", type=Path, default=Path("dataops/storage/processed"))
     parser.add_argument("--batch-id", default=None)
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s: %(message)s"
+    )
     report = run_data_quality(args.source, args.contract, args.output_dir, args.batch_id)
     print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
 

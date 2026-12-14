@@ -13,11 +13,7 @@ def build_metrics(cards: pd.DataFrame) -> dict:
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
 
-    f1 = (
-        2 * precision * recall / (precision + recall)
-        if precision + recall
-        else 0.0
-    )
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
 
     return {
         "total": len(cards),
@@ -46,10 +42,7 @@ def _group_contrast(data, features, first, second):
     if group_a.empty or group_b.empty or not features:
         return result
 
-    difference = (
-        group_a[features].mean()
-        - group_b[features].mean()
-    )
+    difference = group_a[features].mean() - group_b[features].mean()
 
     feature = difference.abs().idxmax()
 
@@ -67,12 +60,8 @@ def build_explanation_metrics(
 ):
     features = list(feature_columns)
 
-    joined = cards[
-        ["EntityId", "outcome", "proba"]
-    ].merge(
-        shap_values[
-            ["EntityId", "base", *features]
-        ],
+    joined = cards[["EntityId", "outcome", "proba"]].merge(
+        shap_values[["EntityId", "base", *features]],
         on="EntityId",
         how="left",
         validate="one_to_one",
@@ -81,13 +70,9 @@ def build_explanation_metrics(
 
     numeric_columns = ["base", *features]
 
-    finite_mask = np.isfinite(
-        joined[numeric_columns].to_numpy(dtype=float)
-    ).all(axis=1)
+    finite_mask = np.isfinite(joined[numeric_columns].to_numpy(dtype=float)).all(axis=1)
 
-    valid = joined.loc[
-        joined["_merge"].eq("both") & finite_mask
-    ].copy()
+    valid = joined.loc[joined["_merge"].eq("both") & finite_mask].copy()
 
     # hardcoded total number of cards in group. not great but will do
     total = 8
@@ -99,30 +84,18 @@ def build_explanation_metrics(
     top3_share = None
 
     if selected and features:
-        importance = (
-            valid[features]
-            .abs()
-            .mean()
-            .sort_values(ascending=False)
-        )
+        importance = valid[features].abs().mean().sort_values(ascending=False)
 
         importance_total = float(importance.sum())
 
         if importance_total > 0:
             top_feature = importance.index[0]
 
-            top3_share = float(
-                importance.head(3).sum()
-                / importance_total
-            )
+            top3_share = float(importance.head(3).sum() / importance_total)
 
     probability = valid["proba"].to_numpy(dtype=float)
 
-    probability_mask = (
-        np.isfinite(probability)
-        & (probability >= 0)
-        & (probability <= 1)
-    )
+    probability_mask = np.isfinite(probability) & (probability >= 0) & (probability <= 1)
 
     reconstruction_data = valid.loc[probability_mask]
 
@@ -131,24 +104,17 @@ def build_explanation_metrics(
     max_error = None
 
     if reconstruction_total:
-        logits = (
-            reconstruction_data["base"]
-            + reconstruction_data[features].sum(axis=1)
-        ).to_numpy(dtype=float)
-
-        reconstructed = np.exp(
-            -np.logaddexp(0, -logits)
+        logits = (reconstruction_data["base"] + reconstruction_data[features].sum(axis=1)).to_numpy(
+            dtype=float
         )
 
-        original = reconstruction_data[
-            "proba"
-        ].to_numpy(dtype=float)
+        reconstructed = np.exp(-np.logaddexp(0, -logits))
+
+        original = reconstruction_data["proba"].to_numpy(dtype=float)
 
         errors = np.abs(reconstructed - original)
 
-        reconstruction_passed = int(
-            (errors <= tolerance).sum()
-        )
+        reconstruction_passed = int((errors <= tolerance).sum())
 
         max_error = float(errors.max())
 
@@ -163,10 +129,6 @@ def build_explanation_metrics(
         "reconstruction_passed": reconstruction_passed,
         "max_reconstruction_error": max_error,
         "tolerance": tolerance,
-        "fp_tp": _group_contrast(
-            valid, features, "FP", "TP"
-        ),
-        "fn_tn": _group_contrast(
-            valid, features, "FN", "TN"
-        ),
+        "fp_tp": _group_contrast(valid, features, "FP", "TP"),
+        "fn_tn": _group_contrast(valid, features, "FN", "TN"),
     }

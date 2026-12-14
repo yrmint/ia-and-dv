@@ -6,10 +6,12 @@ with tgb.Page() as main_page:
     with tgb.layout(columns="1 auto", class_name="dashboard-header"):
         with tgb.layout(columns="auto auto", class_name="dashboard-title-group"):
             tgb.text("# Качество ML-инференса SOC", mode="md")
-            tgb.text("Всего обработано: {metric_total}, "
-                     "с валидными метками: {metric_labeled}, "
-                     "текущий порог: {prediction_threshold}",
-                     class_name="text-secondary")
+            tgb.text(
+                "Всего обработано: {metric_total}, "
+                "с валидными метками: {metric_labeled}, "
+                "текущий порог: {prediction_threshold}",
+                class_name="text-secondary",
+            )
 
         with tgb.layout(columns="auto auto", class_name="title-buttons-group"):
             tgb.button("Фильтры", on_action=toggle_filters, class_name="relative nolabel")
@@ -96,26 +98,35 @@ with tgb.Page() as main_page:
             tgb.text("## Как модель классифицирует реальные и ложные инциденты?", mode="md")
             tgb.chart(figure="{confusion_chart}")
         with tgb.part(class_name="chart-bottom-spacing"):
-            tgb.text("## Насколько можно доверять вероятности модели?",
-                     mode="md")
+            tgb.text("## Насколько можно доверять вероятности модели?", mode="md")
             tgb.chart(figure="{calibration_chart}")
-            tgb.text("Точка на диагонали — прогноз соответствует реальной частоте.",
-                     class_name="text-secondary")
-            tgb.text("Точка выше диагонали — модель недооценивает вероятность инцидента.",
-                     class_name="text-secondary")
-            tgb.text("Точка ниже диагонали — модель переоценивает вероятность инцидента.",
-                     class_name="text-secondary")
+            tgb.text(
+                "Точка на диагонали — прогноз соответствует реальной частоте.",
+                class_name="text-secondary",
+            )
+            tgb.text(
+                "Точка выше диагонали — модель недооценивает вероятность инцидента.",
+                class_name="text-secondary",
+            )
+            tgb.text(
+                "Точка ниже диагонали — модель переоценивает вероятность инцидента.",
+                class_name="text-secondary",
+            )
 
     # threshold analysis
-    tgb.text("## Как выбрать порог предсказания?",
-             mode="md",)
+    tgb.text(
+        "## Как выбрать порог предсказания?",
+        mode="md",
+    )
     with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
         with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{threshold_quality_chart}")
         with tgb.part(class_name="chart-bottom-spacing"):
             tgb.chart(figure="{threshold_errors_chart}")
 
-    tgb.text("## Какие категории инцидентов модель пропускает чаще всего? ",
-             mode="md",)
+    tgb.text(
+        "## Какие категории инцидентов модель пропускает чаще всего? ",
+        mode="md",
+    )
     with tgb.part(lass_name="chart-bottom-spacing"):
         tgb.chart(figure="{missed_incidents_chart}")

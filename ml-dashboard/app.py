@@ -1,4 +1,3 @@
-
 from config import APP_TITLE
 from src.analytics.charts import build_charts
 from src.analytics.metrics import calculate_metrics

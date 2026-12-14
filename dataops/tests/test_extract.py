@@ -20,9 +20,7 @@ def test_extract_copies_source_and_registers_batch(tmp_path: Path):
     assert manifest["sha256"] == sha256_file(source)
     assert manifest["status"] == "extracted"
 
-    saved_manifest = json.loads(
-        (stored.parent / "manifest.json").read_text(encoding="utf-8")
-    )
+    saved_manifest = json.loads((stored.parent / "manifest.json").read_text(encoding="utf-8"))
     assert saved_manifest["batch_id"] == manifest["batch_id"]
 
     registry_lines = (raw_dir / "batches.jsonl").read_text(encoding="utf-8").splitlines()

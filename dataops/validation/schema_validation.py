@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -73,22 +74,26 @@ def validate_schema_fields(
     warnings: list[dict[str, str]] = []
 
     names = [field["name"] for field in fields]
-    duplicates = sorted({name for name in names if names.count(name) > 1})
+    duplicates = sorted(name for name, count in Counter(names).items() if count > 1)
     for name in duplicates:
-        errors.append({
-            "code": "DUPLICATE_COLUMN",
-            "column": name,
-            "message": f"Column name '{name}' occurs more than once.",
-        })
+        errors.append(
+            {
+                "code": "DUPLICATE_COLUMN",
+                "column": name,
+                "message": f"Column name '{name}' occurs more than once.",
+            }
+        )
 
     required_columns = contract.get("required_columns", [])
     missing = [name for name in required_columns if name not in names]
     for name in missing:
-        errors.append({
-            "code": "MISSING_REQUIRED_COLUMN",
-            "column": name,
-            "message": f"Required column '{name}' is missing.",
-        })
+        errors.append(
+            {
+                "code": "MISSING_REQUIRED_COLUMN",
+                "column": name,
+                "message": f"Required column '{name}' is missing.",
+            }
+        )
 
     actual_types = {field["name"]: field["type"] for field in fields}
     for name, expected in contract.get("expected_types", {}).items():
@@ -98,35 +103,41 @@ def validate_schema_fields(
         actual = actual_types[name]
         if not type_matches(actual, expected):
             allowed = [expected] if isinstance(expected, str) else expected
-            errors.append({
-                "code": "TYPE_MISMATCH",
-                "column": name,
-                "message": (
-                    f"Column '{name}' has type '{actual}', "
-                    f"expected one of: {', '.join(allowed)}."
-                ),
-            })
+            errors.append(
+                {
+                    "code": "TYPE_MISMATCH",
+                    "column": name,
+                    "message": (
+                        f"Column '{name}' has type '{actual}', "
+                        f"expected one of: {', '.join(allowed)}."
+                    ),
+                }
+            )
 
     expected_names = set(required_columns) | set(contract.get("expected_types", {}))
     known_optional = set(contract.get("optional_columns", []))
     extra = sorted(set(names) - expected_names - known_optional)
     for name in extra:
-        warnings.append({
-            "code": "UNEXPECTED_COLUMN",
-            "column": name,
-            "message": (
-                f"Column '{name}' is not listed in the schema contract. "
-                "It is retained; review whether the contract should be updated."
-            ),
-        })
+        warnings.append(
+            {
+                "code": "UNEXPECTED_COLUMN",
+                "column": name,
+                "message": (
+                    f"Column '{name}' is not listed in the schema contract. "
+                    "It is retained; review whether the contract should be updated."
+                ),
+            }
+        )
 
     if contract.get("fail_on_extra_columns", False) and extra:
         for item in warnings:
-            errors.append({
-                "code": "UNEXPECTED_COLUMN_BLOCKING",
-                "column": item["column"],
-                "message": item["message"],
-            })
+            errors.append(
+                {
+                    "code": "UNEXPECTED_COLUMN_BLOCKING",
+                    "column": item["column"],
+                    "message": item["message"],
+                }
+            )
 
     return {
         "status": "passed" if not errors else "failed",
@@ -145,8 +156,7 @@ def read_parquet_schema(parquet_path: Path) -> list[dict[str, Any]]:
         import pyarrow.parquet as pq
     except ImportError as error:
         raise RuntimeError(
-            "PyArrow is required for Schema Validation. "
-            "Install it with: uv add pyarrow"
+            "PyArrow is required for Schema Validation. Install it with: uv add pyarrow"
         ) from error
 
     schema = pq.read_schema(parquet_path)
