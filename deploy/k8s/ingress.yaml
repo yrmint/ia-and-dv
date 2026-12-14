@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ia-and-dv-ingress
+  namespace: ia-and-dv
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: soc.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: soc
+                port:
+                  number: 80
+
+    - host: ml.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ml
+                port:
+                  number: 80
+
+    - host: shap.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shap
+                port:
+                  number: 80

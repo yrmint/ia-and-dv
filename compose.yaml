@@ -4,7 +4,7 @@ name: ia-and-dv
 services:
 
   soc-dashboard:
-    image: ia-and-dv/dashboard:debug
+    image: ia-and-dv/dashboard:latest
     build:
       context: .
       dockerfile: deploy/Dockerfile
@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
 
   ml-dashboard:
-    image: ia-and-dv/dashboard:debug
+    image: ia-and-dv/dashboard:latest
     build:
       context: .
       dockerfile: deploy/Dockerfile
@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   shap-dashboard:
-    image: ia-and-dv/dashboard:debug
+    image: ia-and-dv/dashboard:latest
     build:
       context: .
       dockerfile: deploy/Dockerfile
