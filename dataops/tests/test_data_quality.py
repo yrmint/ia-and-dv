@@ -1,4 +1,3 @@
-
 import pandas as pd
 
 from dataops.quality.data_quality import (
@@ -18,14 +17,22 @@ def test_normalize_blank_text_to_na():
 
 def test_apply_date_alias_only_when_canonical_absent():
     frame = pd.DataFrame({"Дата закрытия (факт) / Дата закрытия": ["2025-01-01"]})
-    result, applied = _apply_aliases(frame, {"Дата закрытия (факт)": ["Дата закрытия (факт) / Дата закрытия"]})
+    result, applied = _apply_aliases(
+        frame, {"Дата закрытия (факт)": ["Дата закрытия (факт) / Дата закрытия"]}
+    )
     assert "Дата закрытия (факт)" in result
     assert applied == {"Дата закрытия (факт) / Дата закрытия": "Дата закрытия (факт)"}
 
 
 def test_normalize_types_counts_unparseable_values():
-    frame = pd.DataFrame({"Создан": ["2025-01-01", "not-a-date"], "Количество инцидентов": ["3", "x"]})
-    contract = {"date_columns": ["Создан"], "numeric_columns": ["Количество инцидентов"], "boolean_columns": []}
+    frame = pd.DataFrame(
+        {"Создан": ["2025-01-01", "not-a-date"], "Количество инцидентов": ["3", "x"]}
+    )
+    contract = {
+        "date_columns": ["Создан"],
+        "numeric_columns": ["Количество инцидентов"],
+        "boolean_columns": [],
+    }
     result, failures, epoch_values, sentinel_replacements = _normalize_types(frame, contract)
     assert str(result["Создан"].dtype).startswith("datetime64")
     assert failures["Создан"] == 1
@@ -56,7 +63,9 @@ def test_duration_milliseconds_become_timedelta_and_epoch_outliers_are_split():
     assert str(result["Время решения"].dtype).startswith("timedelta64")
     assert result.loc[0, "Время решения"] == pd.Timedelta(milliseconds=128556.7569)
     assert pd.isna(result.loc[1, "Время решения"])
-    assert result.loc[1, "Время решения__epoch_datetime"] == pd.Timestamp("2025-08-13 09:21:02.977", tz="UTC")
+    assert result.loc[1, "Время решения__epoch_datetime"] == pd.Timestamp(
+        "2025-08-13 09:21:02.977", tz="UTC"
+    )
     assert result.loc[2, "Время решения"] == pd.Timedelta(milliseconds=-1000)
     assert epoch_values["Время решения"] == 1
     assert sentinel_replacements == {}
@@ -75,8 +84,12 @@ def test_mixed_epoch_seconds_and_milliseconds_become_utc_datetime():
     }
     result, failures, epoch_values, sentinel_replacements = _normalize_types(frame, contract)
     assert str(result["задержка перед автоназначением"].dtype).startswith("datetime64")
-    assert result.loc[0, "задержка перед автоназначением"] == pd.Timestamp(1719327540, unit="s", tz="UTC")
-    assert result.loc[1, "задержка перед автоназначением"] == pd.Timestamp(1725616274506, unit="ms", tz="UTC")
+    assert result.loc[0, "задержка перед автоназначением"] == pd.Timestamp(
+        1719327540, unit="s", tz="UTC"
+    )
+    assert result.loc[1, "задержка перед автоназначением"] == pd.Timestamp(
+        1725616274506, unit="ms", tz="UTC"
+    )
 
 
 def test_epoch_sentinel_date_is_set_to_missing_and_counted():

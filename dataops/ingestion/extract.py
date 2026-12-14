@@ -121,12 +121,11 @@ def extract_batch(
     if source.stat().st_size == 0:
         raise ValueError(f"Source file is empty: {source}")
     if not is_parquet_file(source):
-        raise ValueError(
-            f"File does not have valid Parquet magic bytes (PAR1): {source}"
-        )
+        raise ValueError(f"File does not have valid Parquet magic bytes (PAR1): {source}")
 
-    extracted_at = datetime.now(UTC).isoformat(timespec="seconds")
-    timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    now = datetime.now(UTC)
+    extracted_at = now.isoformat(timespec="seconds")
+    timestamp = now.strftime("%Y%m%dT%H%M%SZ")
     batch_id = f"{timestamp}_{uuid.uuid4().hex[:8]}"
 
     batch_dir = destination_root / batch_id
@@ -184,9 +183,7 @@ def extract_batch(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Copy a Parquet file into the DataOps raw layer."
-    )
+    parser = argparse.ArgumentParser(description="Copy a Parquet file into the DataOps raw layer.")
     parser.add_argument(
         "--source",
         required=True,
@@ -232,7 +229,9 @@ def main() -> None:
     print(f"Stored at:  {manifest['stored_path']}")
     print(f"Size:       {manifest['size_bytes']} bytes")
     print(f"SHA-256:    {manifest['sha256']}")
-    print(f"Rows:       {manifest['row_count'] if manifest['row_count'] is not None else 'not inspected'}")
+    print(
+        f"Rows:       {manifest['row_count'] if manifest['row_count'] is not None else 'not inspected'}"
+    )
     print(f"Manifest:   {Path(args.raw_dir).resolve() / manifest['batch_id'] / 'manifest.json'}")
 
 

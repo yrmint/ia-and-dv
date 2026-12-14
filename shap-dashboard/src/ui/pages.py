@@ -2,7 +2,6 @@ import taipy.gui.builder as tgb
 from src.ui.callbacks import on_card_change, refresh_dashboard
 
 with tgb.Page() as main_page:
-
     with tgb.layout(
         columns="1 auto",
         class_name="dashboard-header",
@@ -42,11 +41,8 @@ with tgb.Page() as main_page:
     # SHAP explanation metrics
 
     with tgb.part(class_name="kpi-row"):
-
         with tgb.layout(columns="1 1 1"):
-
             with tgb.part(class_name="kpi-card"):
-
                 tgb.text(
                     "**Выбрано карточек**",
                     mode="md",
@@ -64,7 +60,6 @@ with tgb.Page() as main_page:
                 )
 
             with tgb.part(class_name="kpi-card"):
-
                 tgb.text(
                     "**Вклад топ-3 признаков**",
                     mode="md",
@@ -82,7 +77,6 @@ with tgb.Page() as main_page:
                 )
 
             with tgb.part(class_name="kpi-card"):
-
                 tgb.text(
                     "**Проверка реконструкции**",
                     mode="md",
@@ -103,11 +97,9 @@ with tgb.Page() as main_page:
             columns="1 1",
             class_name="shap-contrast-row",
         ):
-
             with tgb.part(
                 class_name="kpi-card shap-fp-card",
             ):
-
                 tgb.text(
                     "**Различие FP / TP**",
                     mode="md",
@@ -127,7 +119,6 @@ with tgb.Page() as main_page:
             with tgb.part(
                 class_name="kpi-card shap-fn-card",
             ):
-
                 tgb.text(
                     "**Различие FN / TN**",
                     mode="md",
@@ -162,8 +153,8 @@ with tgb.Page() as main_page:
         )
 
         tgb.text(
-            "Метрики \"Различие FP / TP\" и "
-            "\"Различие FN / TN\" при изменении типа результата "
+            'Метрики "Различие FP / TP" и '
+            '"Различие FN / TN" при изменении типа результата '
             "не пересчитываются.",
             class_name="shap-kpi-note",
         )
@@ -179,7 +170,6 @@ with tgb.Page() as main_page:
         columns="1",
         class_name="chart-bottom-spacing",
     ):
-
         tgb.text(
             "Выберите карточку",
             mode="md",
@@ -212,7 +202,6 @@ with tgb.Page() as main_page:
         columns="1",
         class_name="chart-bottom-spacing",
     ):
-
         tgb.chart(
             figure="{global_chart}",
         )
@@ -234,7 +223,6 @@ with tgb.Page() as main_page:
         columns="1",
         class_name="chart-bottom-spacing",
     ):
-
         tgb.chart(
             figure="{outcome_chart}",
         )
