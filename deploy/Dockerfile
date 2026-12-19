@@ -36,7 +36,7 @@ RUN printf 'HOST=0.0.0.0\nBASE_URL=/\n' > soc-dashboard/taipy.gui.env && \
     printf 'HOST=0.0.0.0\nBASE_URL=/\n' > ml-dashboard/taipy.gui.env && \
     printf 'HOST=0.0.0.0\nBASE_URL=/\n' > shap-dashboard/taipy.gui.env
 
-RUN chmod +x /app/deploy/entrypoint.sh
+RUN sed -i 's/\r$//' /app/deploy/entrypoint.sh && chmod +x /app/deploy/entrypoint.sh
 
 EXPOSE 5001 5002 5003
 
