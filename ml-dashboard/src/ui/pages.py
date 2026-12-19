@@ -31,21 +31,13 @@ with tgb.Page() as main_page:
 
                 tgb.date("{date_to}", label="До")
 
-            with tgb.layout(columns="1 1", gap="6px"):
+            with tgb.layout(columns="1", gap="6px"):
                 tgb.selector(
                     value="{selected_criticalities}",
                     lov="{criticality_options}",
                     multiple=True,
                     dropdown=True,
                     label="Критичность",
-                )
-
-                tgb.selector(
-                    value="{selected_sources}",
-                    lov="{source_options}",
-                    multiple=True,
-                    dropdown=True,
-                    label="Источник инцидента",
                 )
 
             with tgb.layout(gap="6px"):
@@ -97,32 +89,20 @@ with tgb.Page() as main_page:
             tgb.text("Error rate", class_name="kpi-label")
             tgb.text("{metric_error_rate}", class_name="kpi-value")
 
-    # charts
-    with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
-        with tgb.part(class_name="chart-bottom-spacing"):
-            tgb.text("## Как модель классифицирует реальные и ложные инциденты?", mode="md")
+    # Compact chart overview: all five visualizations are visible in one grid.
+    with tgb.layout(
+            columns="1 1 1",
+            columns__mobile="1",
+            gap="8px",
+            class_name="charts-grid",
+    ):
+        with tgb.part(class_name="chart-card"):
             tgb.chart(figure="{confusion_chart}")
-        with tgb.part(class_name="chart-bottom-spacing"):
-            tgb.text("## Насколько можно доверять вероятности модели?",
-                     mode="md")
-            tgb.chart(figure="{calibration_chart}")
-            tgb.text("Точка на диагонали — прогноз соответствует реальной частоте.",
-                     class_name="text-secondary")
-            tgb.text("Точка выше диагонали — модель недооценивает вероятность инцидента.",
-                     class_name="text-secondary")
-            tgb.text("Точка ниже диагонали — модель переоценивает вероятность инцидента.",
-                     class_name="text-secondary")
-
-    # threshold analysis
-    tgb.text("## Как выбрать порог предсказания?",
-             mode="md",)
-    with tgb.layout(columns="1 1", columns__mobile="1", gap="8px"):
-        with tgb.part(class_name="chart-bottom-spacing"):
-            tgb.chart(figure="{threshold_quality_chart}")
-        with tgb.part(class_name="chart-bottom-spacing"):
+        with tgb.part(class_name="chart-card"):
             tgb.chart(figure="{threshold_errors_chart}")
-
-    tgb.text("## Какие категории инцидентов модель пропускает чаще всего? ",
-             mode="md",)
-    with tgb.part(lass_name="chart-bottom-spacing"):
-        tgb.chart(figure="{missed_incidents_chart}")
+        with tgb.part(class_name="chart-card"):
+            tgb.chart(figure="{threshold_quality_chart}")
+        with tgb.part(class_name="chart-card"):
+            tgb.chart(figure="{calibration_chart}")
+        with tgb.part(class_name="chart-card missed-chart"):
+            tgb.chart(figure="{missed_incidents_chart}")

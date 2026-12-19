@@ -115,7 +115,7 @@ with tgb.Page() as main_page:
 
     # Очередь
     tgb.text("## Очередь инцидентов", mode="md")
-    tgb.text("Нажмите на строку, чтобы открыть подробности карточки.")
+    tgb.text("Нажмите на строку, чтобы открыть подробности карточки.", class_name="queue-hint")
 
     tgb.table(
         "{queue}",
@@ -127,7 +127,7 @@ with tgb.Page() as main_page:
             "Вердикт",
             "Ответственный",
         ],
-        page_size=10,
+        page_size=5,
         on_action=on_queue_action,
     )
 

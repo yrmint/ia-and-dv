@@ -38,7 +38,11 @@ def _style(fig, title, height=330):
         height=height,
         margin={"l": 25, "r": 20, "t": 55, "b": 35},
         legend_title_text="",
+        font={"size": 11},
+        title_font={"size": 14},
     )
+    fig.update_xaxes(title_font={"size": 10}, tickfont={"size": 10})
+    fig.update_yaxes(title_font={"size": 10}, tickfont={"size": 10})
     return fig
 
 
@@ -104,7 +108,7 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
 
     # Include every category in the baseline, even small categories.
     overall_fnr = float(summary["fn"].sum() / summary["n"].sum())
-    shown = summary.loc[summary["n"] >= min_actual].copy()
+    shown = summary.loc[summary["n"] >= min_actual].head(6).copy()
 
     if shown.empty:
         return _empty(
@@ -174,7 +178,7 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
             showarrow=False,
         )
 
-    fig = _style(fig, title, height=max(380, 190 + 39 * len(shown)))
+    fig = _style(fig, title, height=max(310, 190 + 30 * len(shown)))
     fig.update_xaxes(
         title="Доля пропусков (FNR)",
         range=[0, 1],
@@ -253,7 +257,7 @@ def confusion_matrix(m):
         confusion = _style(
             confusion,
             "Совпадение прогноза с фактической меткой",
-            height=450
+            height=285
         )
     else:
         confusion = _empty("Совпадение прогноза с фактической меткой")
@@ -346,19 +350,19 @@ def calibration_curve(df, n_bins=10):
 
     fig.update_xaxes(
         range=[0, 1],
-        tickvals=np.linspace(0, 1, 11),
+        tickvals=np.linspace(0, 1, 5),
         tickformat=".0%",
         title="Средняя предсказанная вероятность",
     )
 
     fig.update_yaxes(
         range=[0, 1],
-        tickvals=np.linspace(0, 1, 11),
+        tickvals=np.linspace(0, 1, 5),
         tickformat=".0%",
         title="Фактическая доля инцидентов",
     )
 
-    return _style(fig, title, height=450)
+    return _style(fig, title, height=285)
 
 
 def build_charts(df, threshold):

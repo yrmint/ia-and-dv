@@ -46,6 +46,9 @@ def calculate_threshold_metrics(df, current_threshold=0.18):
     tp = len(positive_scores) - fn
     fp = len(negative_scores) - tn
 
+    fnr = _safe_divide(fn, tp + fn)
+    fpr = _safe_divide(fp, fp + tn)
+
     precision = _safe_divide(tp, tp + fp)
     recall = _safe_divide(tp, tp + fn)
     f1 = _safe_divide(2 * tp, 2 * tp + fp + fn)
@@ -60,12 +63,14 @@ def calculate_threshold_metrics(df, current_threshold=0.18):
             "precision": precision,
             "recall": recall,
             "f1": f1,
+            "fnr": fnr,
+            "fpr": fpr,
         }
     )
 
 
 def _threshold_style(fig, title, threshold):
-    fig = _style(fig, title, height=450)
+    fig = _style(fig, title, height=285)
 
     fig.add_vline(
         x=threshold,
@@ -86,10 +91,10 @@ def _threshold_style(fig, title, threshold):
         hovermode="x unified",
         legend={
             "orientation": "h",
-            "y": -0.25,
+            "y": -0.22,
             "x": 0,
         },
-        margin={"l": 55, "r": 25, "t": 70, "b": 105},
+        margin={"l": 55, "r": 25, "t": 70, "b": 78},
     )
 
     return fig
@@ -146,8 +151,8 @@ def build_threshold_charts(df, threshold=0.18):
     errors = go.Figure()
 
     error_series = [
-        ("fn", "Пропущенные инциденты (FN)", "#D64C4C"),
-        ("fp", "Ложные тревоги (FP)", "#D6964C"),
+        ("fnr", "Доля пропущенных инцидентов (FNR)", "#D64C4C"),
+        ("fpr", "Доля ложных тревог (FPR)", "#D6964C"),
     ]
 
     for column, name, color in error_series:
@@ -158,13 +163,14 @@ def build_threshold_charts(df, threshold=0.18):
                 name=name,
                 mode="lines",
                 line={"color": color, "width": 2},
-                hovertemplate="%{y:,.0f}<extra></extra>",
+                hovertemplate="%{y:.2%}<extra></extra>",
             )
         )
 
     errors.update_yaxes(
-        title="Количество событий",
-        rangemode="tozero",
+        title="Доля ошибок",
+        range=[0, 1.02],
+        tickformat=".0%",
     )
 
     return {

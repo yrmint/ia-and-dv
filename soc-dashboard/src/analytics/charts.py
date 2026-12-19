@@ -183,7 +183,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                             {"visible": [False, False, False, True, True]},
                             {
                                 "title": title_incidents_sla,
-                                "barmode": "group",
+                                "barmode": "overlay",
                                 "yaxis": {"title": "Количество инцидентов"},
                                 "legend": {"title": {"text": "Показатель"}},
                             },
@@ -192,7 +192,10 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 ],
             }
         ],
-        margin={"t": 70},
+        height=265,
+        autosize=True,
+        font={"size": 11},
+        margin={"t": 58, "b": 42, "l": 55, "r": 20},
     )
 
     return fig
@@ -291,7 +294,10 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Вердикт",
-        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
+        height=245,
+        autosize=True,
+        font={"size": 10},
+        margin={"l": left_margin, "r": 15, "t": 48, "b": 42},
     )
 
     fig.update_yaxes(automargin=True, tickfont={"size": 10})
@@ -414,7 +420,10 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Критичность",
-        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
+        height=245,
+        autosize=True,
+        font={"size": 10},
+        margin={"l": left_margin, "r": 15, "t": 48, "b": 42},
     )
     fig.update_yaxes(automargin=True, tickfont={"size": 10})
 
