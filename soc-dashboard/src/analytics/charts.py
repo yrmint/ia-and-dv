@@ -1,4 +1,3 @@
-
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -61,11 +60,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         .reindex(index=period_range, columns=categories, fill_value=0)
     )
 
-    total_counts = (
-        data.groupby("period_start")
-        .size()
-        .reindex(period_range, fill_value=0)
-    )
+    total_counts = data.groupby("period_start").size().reindex(period_range, fill_value=0)
 
     # Считаем нарушения SLA как абсолютное количество инцидентов в периоде.
     sla_col = "SLA просрочен (взятие в работу)"
@@ -99,9 +94,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 name=category,
                 marker_color=category_colors[category],
                 visible=True,
-                hovertemplate=(
-                    f"{category}: %{{y}}<extra></extra>"
-                ),
+                hovertemplate=(f"{category}: %{{y}}<extra></extra>"),
             )
         )
 
@@ -113,10 +106,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             name="Все инциденты",
             marker_color=colors["default"],
             visible=False,
-            hovertemplate=(
-                "Начало периода: %{x|%d.%m.%Y}<br>"
-                "Все инциденты: %{y}<extra></extra>"
-            ),
+            hovertemplate=("Начало периода: %{x|%d.%m.%Y}<br>Все инциденты: %{y}<extra></extra>"),
         )
     )
     fig.add_trace(
@@ -126,10 +116,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             name="Нарушения SLA",
             marker_color=colors["red"],
             visible=False,
-            hovertemplate=(
-                "Начало периода: %{x|%d.%m.%Y}<br>"
-                "Нарушения SLA: %{y}<extra></extra>"
-            ),
+            hovertemplate=("Начало периода: %{x|%d.%m.%Y}<br>Нарушения SLA: %{y}<extra></extra>"),
         )
     )
 
@@ -183,7 +170,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                             {"visible": [False, False, False, True, True]},
                             {
                                 "title": title_incidents_sla,
-                                "barmode": "group",
+                                "barmode": "overlay",
                                 "yaxis": {"title": "Количество инцидентов"},
                                 "legend": {"title": {"text": "Показатель"}},
                             },
@@ -192,7 +179,10 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 ],
             }
         ],
-        margin={"t": 70},
+        height=265,
+        autosize=True,
+        font={"size": 11},
+        margin={"t": 58, "b": 42, "l": 55, "r": 20},
     )
 
     return fig
@@ -291,7 +281,10 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Вердикт",
-        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
+        height=245,
+        autosize=True,
+        font={"size": 10},
+        margin={"l": left_margin, "r": 15, "t": 48, "b": 42},
     )
 
     fig.update_yaxes(automargin=True, tickfont={"size": 10})
@@ -414,7 +407,10 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Критичность",
-        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
+        height=245,
+        autosize=True,
+        font={"size": 10},
+        margin={"l": left_margin, "r": 15, "t": 48, "b": 42},
     )
     fig.update_yaxes(automargin=True, tickfont={"size": 10})
 

@@ -14,7 +14,6 @@ def refresh_dashboard(state):
         state.date_from,
         state.date_to,
         state.selected_criticalities,
-        state.selected_sources,
     )
 
     m = calculate_metrics(
@@ -54,7 +53,6 @@ def reset_filters(state):
     state.date_from = None
     state.date_to = None
     state.selected_criticalities = []
-    state.selected_sources = []
     state.prediction_threshold = 0.18
     refresh_dashboard(state)
 

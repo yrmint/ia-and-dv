@@ -17,30 +17,22 @@ def refresh_dashboard(state):
         state.feature_columns,
     )
 
-    state.metric_selected = (
-        f"{metrics['selected']} / {metrics['total']}"
-    )
+    state.metric_selected = f"{metrics['selected']} / {metrics['total']}"
 
     state.metric_coverage_detail = (
-        f"Признаков: {metrics['feature_count']} · "
-        f"Покрытие: {metrics['coverage']:.0%}"
+        f"Признаков: {metrics['feature_count']} · Покрытие: {metrics['coverage']:.0%}"
     )
 
     state.metric_top3_share = (
-        f"{metrics['top3_share']:.1%}"
-        if metrics["top3_share"] is not None
-        else "—"
+        f"{metrics['top3_share']:.1%}" if metrics["top3_share"] is not None else "—"
     )
 
     state.metric_top_feature = (
-        f"Лидер: {metrics['top_feature']}"
-        if metrics["top_feature"] is not None
-        else "Нет данных"
+        f"Лидер: {metrics['top_feature']}" if metrics["top_feature"] is not None else "Нет данных"
     )
 
     state.metric_reconstruction = (
-        f"{metrics['reconstruction_passed']} / "
-        f"{metrics['reconstruction_total']}"
+        f"{metrics['reconstruction_passed']} / {metrics['reconstruction_total']}"
     )
 
     state.metric_reconstruction_detail = (
@@ -55,16 +47,11 @@ def refresh_dashboard(state):
     ]
 
     state.selected_card = next(
-        (
-            item for item in state.card_options
-            if item.startswith(str(DEFAULT_CARD_ID))
-        ),
+        (item for item in state.card_options if item.startswith(str(DEFAULT_CARD_ID))),
         state.card_options[0] if state.card_options else "",
     )
 
-    state.selected_entity_id = int(
-        state.selected_card.split("—", 1)[0].strip()
-    )
+    state.selected_entity_id = int(state.selected_card.split("—", 1)[0].strip())
 
     state.card_chart = build_card_chart(
         filtered_values,
@@ -94,6 +81,4 @@ def on_card_change(state, var_name, var_value):
         return
 
     state.selected_entity_id = entity_id
-    state.card_chart = build_card_chart(
-        state.shap_values, entity_id, state.feature_columns
-    )
+    state.card_chart = build_card_chart(state.shap_values, entity_id, state.feature_columns)

@@ -10,7 +10,7 @@ COLORS = {
     "red": "#D64C4C",
     "orange": "#ff983d",
     "green": "#40826D",
-    "muted": "#c4c4c4"
+    "muted": "#c4c4c4",
 }
 
 
@@ -38,7 +38,11 @@ def _style(fig, title, height=330):
         height=height,
         margin={"l": 25, "r": 20, "t": 55, "b": 35},
         legend_title_text="",
+        font={"size": 11},
+        title_font={"size": 14},
     )
+    fig.update_xaxes(title_font={"size": 10}, tickfont={"size": 10})
+    fig.update_yaxes(title_font={"size": 10}, tickfont={"size": 10})
     return fig
 
 
@@ -67,9 +71,8 @@ def calculate_irp_fnr(evaluated):
     )
     actual["missed"] = (actual["_pred"] == 0).astype(int)
 
-    summary = (
-        actual.groupby("category", as_index=False)
-        .agg(n=("missed", "size"), fn=("missed", "sum"))
+    summary = actual.groupby("category", as_index=False).agg(
+        n=("missed", "size"), fn=("missed", "sum")
     )
     summary["fnr"] = summary["fn"] / summary["n"]
 
@@ -79,10 +82,7 @@ def calculate_irp_fnr(evaluated):
     p = summary["fnr"].to_numpy(dtype=float)
     denominator = 1 + z**2 / n
     center = (p + z**2 / (2 * n)) / denominator
-    half_width = (
-        z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
-        / denominator
-    )
+    half_width = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denominator
     summary["ci_low"] = np.clip(center - half_width, 0, 1)
     summary["ci_high"] = np.clip(center + half_width, 0, 1)
     # Exact endpoints for categories with no misses or all misses.
@@ -104,42 +104,43 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
 
     # Include every category in the baseline, even small categories.
     overall_fnr = float(summary["fn"].sum() / summary["n"].sum())
-    shown = summary.loc[summary["n"] >= min_actual].copy()
+    shown = summary.loc[summary["n"] >= min_actual].head(6).copy()
 
     if shown.empty:
         return _empty(
             title,
-            f"Нет категорий с N ≥ {min_actual}<br>"
-            f"Общая доля пропусков: {overall_fnr:.2%}",
+            f"Нет категорий с N ≥ {min_actual}<br>Общая доля пропусков: {overall_fnr:.2%}",
         )
 
     customdata = shown[["fn", "n", "ci_low", "ci_high"]].to_numpy(dtype=float)
-    fig = go.Figure(go.Scatter(
-        x=shown["fnr"],
-        y=shown["category"],
-        mode="markers",
-        marker={"color": COLORS["red"], "size": 10},
-        error_x={
-            "type": "data",
-            "symmetric": False,
-            "array": (shown["ci_high"] - shown["fnr"]).clip(lower=0),
-            "arrayminus": (shown["fnr"] - shown["ci_low"]).clip(lower=0),
-            "color": COLORS["default"],
-            "thickness": 1.5,
-            "width": 5,
-            "visible": True,
-        },
-        customdata=customdata,
-        hovertemplate=(
-            "<b>%{y}</b>"
-            "<br>Пропущено (FN): %{customdata[0]:.0f}"
-            "<br>Реальных инцидентов (N): %{customdata[1]:.0f}"
-            "<br>Доля пропусков (FNR): %{x:.2%}"
-            "<br>95% ДИ (Уилсон): %{customdata[2]:.2%} – %{customdata[3]:.2%}"
-            "<extra></extra>"
-        ),
-        showlegend=False,
-    ))
+    fig = go.Figure(
+        go.Scatter(
+            x=shown["fnr"],
+            y=shown["category"],
+            mode="markers",
+            marker={"color": COLORS["red"], "size": 10},
+            error_x={
+                "type": "data",
+                "symmetric": False,
+                "array": (shown["ci_high"] - shown["fnr"]).clip(lower=0),
+                "arrayminus": (shown["fnr"] - shown["ci_low"]).clip(lower=0),
+                "color": COLORS["default"],
+                "thickness": 1.5,
+                "width": 5,
+                "visible": True,
+            },
+            customdata=customdata,
+            hovertemplate=(
+                "<b>%{y}</b>"
+                "<br>Пропущено (FN): %{customdata[0]:.0f}"
+                "<br>Реальных инцидентов (N): %{customdata[1]:.0f}"
+                "<br>Доля пропусков (FNR): %{x:.2%}"
+                "<br>95% ДИ (Уилсон): %{customdata[2]:.2%} – %{customdata[3]:.2%}"
+                "<extra></extra>"
+            ),
+            showlegend=False,
+        )
+    )
 
     fig.add_vline(
         x=overall_fnr,
@@ -160,8 +161,13 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
 
     # Keep FN / N readable in a separate column, outside the percent axis.
     fig.add_annotation(
-        x=1.025, y=1.06, xref="paper", yref="paper",
-        text="<b>FN / N</b>", xanchor="left", showarrow=False,
+        x=1.025,
+        y=1.06,
+        xref="paper",
+        yref="paper",
+        text="<b>FN / N</b>",
+        xanchor="left",
+        showarrow=False,
     )
     for row in shown.itertuples(index=False):
         fig.add_annotation(
@@ -174,7 +180,7 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
             showarrow=False,
         )
 
-    fig = _style(fig, title, height=max(380, 190 + 39 * len(shown)))
+    fig = _style(fig, title, height=max(310, 190 + 30 * len(shown)))
     fig.update_xaxes(
         title="Доля пропусков (FNR)",
         range=[0, 1],
@@ -194,10 +200,14 @@ def missed_incidents_by_irp(evaluated, min_actual=20):
         showlegend=False,
     )
     fig.add_annotation(
-        x=0, y=-0.24, xref="paper", yref="paper",
+        x=0,
+        y=-0.24,
+        xref="paper",
+        yref="paper",
         text=f"95% ДИ (Уилсон); N ≥ {min_actual}. "
-             f"Показано категорий: {len(shown)} из {len(summary)}.",
-        xanchor="left", showarrow=False,
+        f"Показано категорий: {len(shown)} из {len(summary)}.",
+        xanchor="left",
+        showarrow=False,
         font={"size": 11, "color": COLORS["default"]},
     )
     return fig
@@ -227,34 +237,34 @@ def confusion_matrix(m):
             [1.0, COLORS["muted"]],
         ]
 
-        labels = np.array([
-            ["TN", "FP"],
-            ["FN", "TP"],
-        ])
-
-        confusion = go.Figure(data=go.Heatmap(
-            z=color_matrix,
-            x=["Прогноз: не инцидент", "Прогноз: инцидент"],
-            y=["Факт: не инцидент", "Факт: инцидент"],
-            text=matrix,
-            texttemplate="%{text}",
-            textfont={
-                "size": 26,
-                "color": "black",
-            },
-            customdata=labels,
-            colorscale=colorscale,
-            zmin=0,
-            zmax=3,
-            showscale=False,
-            hovertemplate="%{customdata}: %{text}<extra></extra>",
-        ))
-
-        confusion = _style(
-            confusion,
-            "Совпадение прогноза с фактической меткой",
-            height=450
+        labels = np.array(
+            [
+                ["TN", "FP"],
+                ["FN", "TP"],
+            ]
         )
+
+        confusion = go.Figure(
+            data=go.Heatmap(
+                z=color_matrix,
+                x=["Прогноз: не инцидент", "Прогноз: инцидент"],
+                y=["Факт: не инцидент", "Факт: инцидент"],
+                text=matrix,
+                texttemplate="%{text}",
+                textfont={
+                    "size": 26,
+                    "color": "black",
+                },
+                customdata=labels,
+                colorscale=colorscale,
+                zmin=0,
+                zmax=3,
+                showscale=False,
+                hovertemplate="%{customdata}: %{text}<extra></extra>",
+            )
+        )
+
+        confusion = _style(confusion, "Совпадение прогноза с фактической меткой", height=285)
     else:
         confusion = _empty("Совпадение прогноза с фактической меткой")
 
@@ -272,15 +282,10 @@ def calibration_curve(df, n_bins=10):
     data = df[["y", "y_pred_proba"]].copy()
 
     data["_y"] = pd.to_numeric(data["y"], errors="coerce")
-    data["_prob"] = pd.to_numeric(
-        data["y_pred_proba"], errors="coerce"
-    )
+    data["_prob"] = pd.to_numeric(data["y_pred_proba"], errors="coerce")
 
     data = data.dropna(subset=["_y", "_prob"])
-    data = data[
-        data["_y"].isin([0, 1])
-        & data["_prob"].between(0, 1)
-        ]
+    data = data[data["_y"].isin([0, 1]) & data["_prob"].between(0, 1)]
 
     if data.empty:
         return _empty(title, "Нет данных для оценки калибровки")
@@ -346,19 +351,19 @@ def calibration_curve(df, n_bins=10):
 
     fig.update_xaxes(
         range=[0, 1],
-        tickvals=np.linspace(0, 1, 11),
+        tickvals=np.linspace(0, 1, 5),
         tickformat=".0%",
         title="Средняя предсказанная вероятность",
     )
 
     fig.update_yaxes(
         range=[0, 1],
-        tickvals=np.linspace(0, 1, 11),
+        tickvals=np.linspace(0, 1, 5),
         tickformat=".0%",
         title="Фактическая доля инцидентов",
     )
 
-    return _style(fig, title, height=450)
+    return _style(fig, title, height=285)
 
 
 def build_charts(df, threshold):
@@ -368,5 +373,5 @@ def build_charts(df, threshold):
     return {
         "confusion": confusion_matrix(m),
         "missed_incidents": missed_incidents_by_irp(ev),
-        "calibration": calibration_curve(df)
+        "calibration": calibration_curve(df),
     }
