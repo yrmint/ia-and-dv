@@ -1,7 +1,7 @@
 import taipy.gui.builder as tgb
 from src.ui.callbacks import on_card_change, refresh_dashboard
 
-with tgb.Page() as main_page:
+with tgb.Page() as main_page:  # noqa: SIM117
     with tgb.part(class_name="dashboard-page"):
         with tgb.layout(
             columns="1 auto",

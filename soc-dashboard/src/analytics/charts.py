@@ -1,4 +1,3 @@
-
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -61,11 +60,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         .reindex(index=period_range, columns=categories, fill_value=0)
     )
 
-    total_counts = (
-        data.groupby("period_start")
-        .size()
-        .reindex(period_range, fill_value=0)
-    )
+    total_counts = data.groupby("period_start").size().reindex(period_range, fill_value=0)
 
     # Считаем нарушения SLA как абсолютное количество инцидентов в периоде.
     sla_col = "SLA просрочен (взятие в работу)"
@@ -99,9 +94,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 name=category,
                 marker_color=category_colors[category],
                 visible=True,
-                hovertemplate=(
-                    f"{category}: %{{y}}<extra></extra>"
-                ),
+                hovertemplate=(f"{category}: %{{y}}<extra></extra>"),
             )
         )
 
@@ -113,10 +106,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             name="Все инциденты",
             marker_color=colors["default"],
             visible=False,
-            hovertemplate=(
-                "Начало периода: %{x|%d.%m.%Y}<br>"
-                "Все инциденты: %{y}<extra></extra>"
-            ),
+            hovertemplate=("Начало периода: %{x|%d.%m.%Y}<br>Все инциденты: %{y}<extra></extra>"),
         )
     )
     fig.add_trace(
@@ -126,10 +116,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             name="Нарушения SLA",
             marker_color=colors["red"],
             visible=False,
-            hovertemplate=(
-                "Начало периода: %{x|%d.%m.%Y}<br>"
-                "Нарушения SLA: %{y}<extra></extra>"
-            ),
+            hovertemplate=("Начало периода: %{x|%d.%m.%Y}<br>Нарушения SLA: %{y}<extra></extra>"),
         )
     )
 

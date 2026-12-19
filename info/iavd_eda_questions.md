@@ -22,9 +22,10 @@
 **Python:**
 ```python
 import pandas as pd
+
 df = pd.read_parquet("iavd_incidents_raw_target.parquet")
-print(df.shape)                      # (240295, 97)
-print(df.dtypes.value_counts())      # str 76, int64/float64 9, datetime 11
+print(df.shape)  # (240295, 97)
+print(df.dtypes.value_counts())  # str 76, int64/float64 9, datetime 11
 print(df.isna().mean().sort_values(ascending=False).head(8))
 ```
 **Qlik Sense:** окно «Обзор модели данных» (Data model viewer) — таблицы, число полей и записей; типы полей видны в модели.
@@ -120,9 +121,9 @@ df["Источник инцидента"].value_counts(dropna=False)
 **Python:**
 ```python
 d = pd.to_datetime(df["Создан"], errors="coerce")
-print(d.dt.dayofweek.value_counts().sort_index())   # 0=Пн ... 6=Вс
+print(d.dt.dayofweek.value_counts().sort_index())  # 0=Пн ... 6=Вс
 print(d.dt.hour.value_counts().sort_index())
-print(d.dt.dayofweek.value_counts(normalize=True).loc[[5,6]].sum())  # выходные
+print(d.dt.dayofweek.value_counts(normalize=True).loc[[5, 6]].sum())  # выходные
 ```
 **Qlik Sense:** Bar chart: Dimension = `Hour(Создан)` и `WeekDay(Создан)`, Measure = `Count(EntityId)`.
 **Инсайт:** будни ≈ 40–46 тыс. карточек/день, выходные ≈ 15–16 тыс. (12,8 %); пик — 8:00 утра (19 118), ночной минимум в 0:00 (3 591); ночные часы дают 19,1 % карточек — SOC работает круглосуточно.
@@ -153,8 +154,14 @@ print(d.dt.dayofweek.value_counts(normalize=True).loc[[5,6]].sum())  # выхо�
 **Вопрос.** Какие утилиты чаще всего запускали пользователи (пары из `objectLinks`)?
 **Python:**
 ```python
-pairs = (df["objectLinks"].dropna().astype(str)
-         .str.split("~~||~~").explode().str.split("|", n=1, expand=True))
+pairs = (
+    df["objectLinks"]
+    .dropna()
+    .astype(str)
+    .str.split("~~||~~")
+    .explode()
+    .str.split("|", n=1, expand=True)
+)
 pairs.columns = ["user", "util"]
 print(pairs["util"].value_counts().head(5))
 # reg.exe 4037, msiexec.exe 3361, ipconfig.exe 3125, rundll32.exe 2644
@@ -188,9 +195,9 @@ print(pairs["util"].value_counts().head(5))
 **Вопрос.** Есть ли дубликаты карточек и как различать «технический NaN» и «осознанное значение»?
 **Python:**
 ```python
-print(df["EntityId"].duplicated().sum())          # 0 — ключ уникален
-print(df["Вердикт"].isna().sum())                 # 0
-print((df["Вердикт"] == "Не указан").sum())       # 54870 — это значение
+print(df["EntityId"].duplicated().sum())  # 0 — ключ уникален
+print(df["Вердикт"].isna().sum())  # 0
+print((df["Вердикт"] == "Не указан").sum())  # 54870 — это значение
 print(df["Комментарий"].fillna("").eq("").sum())  # 69156 пустых строк
 ```
 **Qlik Sense:** KPI `Count(EntityId) - Count(distinct EntityId)`; пустые строки — `Len(Trim(Комментарий))=0`.
@@ -219,9 +226,9 @@ print(df["Комментарий"].fillna("").eq("").sum())  # 69156 пусты�
 **Python:**
 ```python
 df["y"] = (df["Вердикт"] == "False Positive").astype(int)
-print(df["y"].mean())                                # 0.627
+print(df["y"].mean())  # 0.627
 leak = df["Решение"].fillna("").str.contains("FP", case=False)
-print((leak & (df["y"]==1)).mean())                  # 0.009
+print((leak & (df["y"] == 1)).mean())  # 0.009
 ```
 **Qlik Sense:** KPI доля FP; таблица связи категорий с таргетом.
 **Инсайт:** дисбаланс 63/37 умеренный; таргет — из `Вердикт` (FP vs остальные) или из флага `Ложное срабатывание` — они не идентичны (см. 2.10), выбор таргета — проектное решение. Свободные тексты (`Решение`, `Комментарий`) могут раскрывать исход — риск утечки.

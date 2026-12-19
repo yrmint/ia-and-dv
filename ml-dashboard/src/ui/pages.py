@@ -6,10 +6,12 @@ with tgb.Page() as main_page:
     with tgb.layout(columns="1 auto", class_name="dashboard-header"):
         with tgb.layout(columns="auto auto", class_name="dashboard-title-group"):
             tgb.text("# Качество ML-инференса SOC", mode="md")
-            tgb.text("Всего обработано: {metric_total}, "
-                     "с валидными метками: {metric_labeled}, "
-                     "текущий порог: {prediction_threshold}",
-                     class_name="text-secondary")
+            tgb.text(
+                "Всего обработано: {metric_total}, "
+                "с валидными метками: {metric_labeled}, "
+                "текущий порог: {prediction_threshold}",
+                class_name="text-secondary",
+            )
 
         with tgb.layout(columns="auto auto", class_name="title-buttons-group"):
             tgb.button("Фильтры", on_action=toggle_filters, class_name="relative nolabel")
@@ -65,9 +67,9 @@ with tgb.Page() as main_page:
                 )
 
     with tgb.layout(
-            columns="1 1 1 1 1",
-            gap="0.75rem",
-            class_name="kpi-row",
+        columns="1 1 1 1 1",
+        gap="0.75rem",
+        class_name="kpi-row",
     ):
         with tgb.part(class_name="kpi-card"):
             tgb.text("Precision", class_name="kpi-label")
@@ -91,10 +93,10 @@ with tgb.Page() as main_page:
 
     # Compact chart overview: all five visualizations are visible in one grid.
     with tgb.layout(
-            columns="1 1 1",
-            columns__mobile="1",
-            gap="8px",
-            class_name="charts-grid",
+        columns="1 1 1",
+        columns__mobile="1",
+        gap="8px",
+        class_name="charts-grid",
     ):
         with tgb.part(class_name="chart-card"):
             tgb.chart(figure="{confusion_chart}")

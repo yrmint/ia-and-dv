@@ -3,9 +3,9 @@ from config import CARDS_PATH, SHAP_META_COLUMNS, SHAP_PATH, TEAM_ID
 
 
 def load_data(
-        cards_path=CARDS_PATH,
-        shap_path=SHAP_PATH,
-        team_id=TEAM_ID,
+    cards_path=CARDS_PATH,
+    shap_path=SHAP_PATH,
+    team_id=TEAM_ID,
 ):
     """Load team cards and their SHAP explanations, joined by EntityId."""
     cards_all = pd.read_csv(cards_path, sep=";")
@@ -25,10 +25,7 @@ def load_data(
         raise ValueError(f"Для team={team_id} карточки не найдены.")
 
     shap_values = shap_all.loc[shap_all["EntityId"].isin(cards["EntityId"])].copy()
-    feature_columns = [
-        column for column in shap_all.columns
-        if column not in SHAP_META_COLUMNS
-    ]
+    feature_columns = [column for column in shap_all.columns if column not in SHAP_META_COLUMNS]
 
     merged_ids = set(cards["EntityId"])
     shap_ids = set(shap_values["EntityId"])
@@ -43,9 +40,9 @@ def load_data(
         validate="one_to_one",
     )
     cards["created"] = pd.to_datetime(cards["created"], errors="coerce", utc=True)
-    shap_values[feature_columns] = shap_values[feature_columns].apply(
-        pd.to_numeric, errors="coerce"
-    ).fillna(0.0)
+    shap_values[feature_columns] = (
+        shap_values[feature_columns].apply(pd.to_numeric, errors="coerce").fillna(0.0)
+    )
 
     cards = cards.sort_values("rank_in_team").reset_index(drop=True)
     shap_values = shap_values.reset_index(drop=True)

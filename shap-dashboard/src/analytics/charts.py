@@ -19,28 +19,29 @@ def _style(fig, height=300):
 
 
 def build_card_chart(shap_values, entity_id, feature_columns, top_n=12):
-    row = shap_values.loc[
-        shap_values["EntityId"].eq(entity_id),
-        feature_columns,
-    ].iloc[0].astype(float)
-
-    top = row.reindex(
-        row.abs().sort_values(ascending=False).head(top_n).index
+    row = (
+        shap_values.loc[
+            shap_values["EntityId"].eq(entity_id),
+            feature_columns,
+        ]
+        .iloc[0]
+        .astype(float)
     )
+
+    top = row.reindex(row.abs().sort_values(ascending=False).head(top_n).index)
     top = top.sort_values()
 
-    colors = [
-        "#D64C4C" if value > 0 else "#64748B"
-        for value in top.values
-    ]
+    colors = ["#D64C4C" if value > 0 else "#64748B" for value in top.values]
 
-    fig = go.Figure(go.Bar(
-        x=top.values,
-        y=top.index,
-        orientation="h",
-        marker_color=colors,
-        hovertemplate="%{y}<br>SHAP: %{x:+.4f}<extra></extra>",
-    ))
+    fig = go.Figure(
+        go.Bar(
+            x=top.values,
+            y=top.index,
+            orientation="h",
+            marker_color=colors,
+            hovertemplate="%{y}<br>SHAP: %{x:+.4f}<extra></extra>",
+        )
+    )
 
     fig.add_vline(x=0, line_color="#64748B", line_width=1)
 
@@ -56,13 +57,15 @@ def build_card_chart(shap_values, entity_id, feature_columns, top_n=12):
 def build_global_chart(shap_values, feature_columns, top_n=15):
     importance = shap_values[feature_columns].abs().mean().sort_values(ascending=False).head(top_n)
     importance = importance.sort_values()
-    fig = go.Figure(go.Bar(
-        x=importance.values,
-        y=importance.index,
-        orientation="h",
-        marker_color="#64748B",
-        hovertemplate="%{y}<br>Средний |SHAP|: %{x:.4f}<extra></extra>",
-    ))
+    fig = go.Figure(
+        go.Bar(
+            x=importance.values,
+            y=importance.index,
+            orientation="h",
+            marker_color="#64748B",
+            hovertemplate="%{y}<br>Средний |SHAP|: %{x:.4f}<extra></extra>",
+        )
+    )
     fig.update_layout(
         title="Глобальная важность признаков",
         xaxis_title="Среднее абсолютное значение SHAP",
@@ -87,11 +90,13 @@ def build_outcome_chart(shap_values, cards, feature_columns, top_n=5):
         if group.empty:
             continue
         for feature in top_features:
-            rows.append({
-                "Результат": outcome,
-                "Признак": feature,
-                "Среднее значение SHAP": group[feature].mean(),
-            })
+            rows.append(
+                {
+                    "Результат": outcome,
+                    "Признак": feature,
+                    "Среднее значение SHAP": group[feature].mean(),
+                }
+            )
     frame = pd.DataFrame(rows)
     fig = px.bar(
         frame,
@@ -103,6 +108,8 @@ def build_outcome_chart(shap_values, cards, feature_columns, top_n=5):
         category_orders={"Результат": OUTCOME_ORDER},
         color_discrete_map=OUTCOME_COLORS,
     )
-    fig.update_layout(title="Направление влияния признаков в группах", legend={"orientation": "h", "y": 1.08, "x": 0})
+    fig.update_layout(
+        title="Направление влияния признаков в группах",
+        legend={"orientation": "h", "y": 1.08, "x": 0},
+    )
     return _style(fig, 350)
-
