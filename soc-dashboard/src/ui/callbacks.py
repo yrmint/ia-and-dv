@@ -142,11 +142,7 @@ def refresh_dashboard(state, var_name=None, var_value=None):
         na=False,
     )
 
-    state.queue = (
-        filtered.loc[open_mask]
-        .copy()
-        .reset_index(drop=True)
-    )
+    state.queue = filtered.loc[open_mask].copy().reset_index(drop=True)
 
     if state.selected_incident_id is not None:
         ids = state.queue["ID"].tolist()
