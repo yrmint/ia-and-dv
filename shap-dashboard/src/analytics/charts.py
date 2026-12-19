@@ -6,12 +6,12 @@ OUTCOME_ORDER = ["TP", "TN", "FP", "FN"]
 OUTCOME_COLORS = {"TP": "#64748B", "TN": "#94A3B8", "FP": "#D6964C", "FN": "#D64C4C"}
 
 
-def _style(fig, height=360):
+def _style(fig, height=300):
     fig.update_layout(
         template="plotly_white",
         height=height,
-        margin={"l": 12, "r": 12, "t": 64, "b": 12},
-        font={"family": "Inter, Arial, sans-serif", "size": 14},
+        margin={"l": 10, "r": 10, "t": 42, "b": 30},
+        font={"family": "Inter, Arial, sans-serif", "size": 11},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
     )
@@ -51,7 +51,7 @@ def build_card_chart(shap_values, entity_id, feature_columns, top_n=12):
         yaxis_title="",
     )
 
-    return _style(fig, 440)
+    return _style(fig, 285)
 
 
 def build_global_chart(shap_values, feature_columns, top_n=15):
@@ -71,10 +71,10 @@ def build_global_chart(shap_values, feature_columns, top_n=15):
         xaxis_title="Среднее абсолютное значение SHAP",
         yaxis_title="",
     )
-    return _style(fig, 460)
+    return _style(fig, 285)
 
 
-def build_outcome_chart(shap_values, cards, feature_columns, top_n=10):
+def build_outcome_chart(shap_values, cards, feature_columns, top_n=5):
     joined = cards[["EntityId", "outcome"]].merge(
         shap_values[["EntityId", *feature_columns]],
         on="EntityId",
@@ -94,13 +94,13 @@ def build_outcome_chart(shap_values, cards, feature_columns, top_n=10):
                 {
                     "Результат": outcome,
                     "Признак": feature,
-                    "Средний SHAP": group[feature].mean(),
+                    "Среднее значение SHAP": group[feature].mean(),
                 }
             )
     frame = pd.DataFrame(rows)
     fig = px.bar(
         frame,
-        x="Средний SHAP",
+        x="Среднее значение SHAP",
         y="Признак",
         color="Результат",
         barmode="group",
@@ -108,5 +108,8 @@ def build_outcome_chart(shap_values, cards, feature_columns, top_n=10):
         category_orders={"Результат": OUTCOME_ORDER},
         color_discrete_map=OUTCOME_COLORS,
     )
-    fig.update_layout(title="Направление влияния признаков в группах")
-    return _style(fig, 480)
+    fig.update_layout(
+        title="Направление влияния признаков в группах",
+        legend={"orientation": "h", "y": 1.08, "x": 0},
+    )
+    return _style(fig, 350)
