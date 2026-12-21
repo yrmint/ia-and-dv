@@ -11,7 +11,7 @@ spec:
       command: ["sh", "-c", "sleep 36000"]
       volumeMounts:
         - name: project-data
-          mountPath: /mnt
+          mountPath: /app/data
   volumes:
     - name: project-data
       persistentVolumeClaim:
