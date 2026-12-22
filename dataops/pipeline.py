@@ -70,9 +70,7 @@ def run_pipeline(
     # Check whether the current published batch is still valid.
     if current_path.is_file():
         try:
-            current = json.loads(
-                current_path.read_text(encoding="utf-8")
-            )
+            current = json.loads(current_path.read_text(encoding="utf-8"))
 
             unchanged = (
                 current.get("pipeline_status") in {"passed", "warning"}
@@ -168,74 +166,53 @@ def run_pipeline(
             check.get("status") == "warning" for check in quality_report.get("checks", [])
         )
 
-        # Проверка порога процента пройденных записей
-        quality_config = json.loads(
-            quality_contract_path.read_text(encoding="utf-8")
-        )
-
-        quality_gates = quality_config.get("quality_gates", {})
-
-        max_rejected_ratio = quality_gates.get(
-            "max_rejected_ratio"
-        )
-
-        source_rows = int(
-            quality_report.get("source_rows", 0)
-        )
-
-        rejected_rows = int(
-            quality_report.get("rejected_rows", 0)
-        )
-
-        rejected_ratio = (
-            rejected_rows / source_rows
-            if source_rows > 0
-            else 1.0
-        )
-
-        if max_rejected_ratio is not None:
-
-            if not 0 <= float(max_rejected_ratio) <= 1:
-                raise ValueError(
-                    "max_rejected_ratio must be between 0 and 1"
-                )
-
-            if rejected_ratio > float(max_rejected_ratio):
-
-                report["stages"]["data_quality"].update({
-                    "status": "failed",
-                    "rejected_ratio": rejected_ratio,
-                    "max_rejected_ratio": max_rejected_ratio,
-                })
-
-                report["status"] = "failed"
-                report["failed_stage"] = "data_quality"
-                report["message"] = (
-                    "Data Quality gate failed: "
-                    "rejected rows ratio exceeds configured threshold."
-                )
-
-                report["finished_at_utc"] = (
-                    datetime.now(UTC).isoformat()
-                )
-
-                _finish_report(
-                    report,
-                    batch_processed_dir
-                )
-
-                return report
-
         quality_status = "warning" if dq_warnings else "passed"
+        source_rows = int(quality_report.get("source_rows", 0))
+        rejected_rows = int(quality_report.get("rejected_rows", 0))
+
+        rejected_ratio = rejected_rows / source_rows if source_rows > 0 else 1.0
+
+        # Создаём описание этапа Data Quality.
         report["stages"]["data_quality"] = {
             "status": quality_status,
             "report_path": str(batch_processed_dir / "data_quality_report.json"),
             "warnings_count": dq_warnings,
             "cleaned_rows": quality_report.get("cleaned_rows"),
-            "rejected_rows": quality_report.get("rejected_rows"),
-            "source_rows": quality_report.get("source_rows"),
+            "rejected_rows": rejected_rows,
+            "source_rows": source_rows,
+            "rejected_ratio": rejected_ratio,
             "duration_seconds": round(time.monotonic() - quality_started, 3),
         }
+
+        # Проверяем Quality Gate.
+        quality_config = json.loads(quality_contract_path.read_text(encoding="utf-8"))
+
+        quality_gates = quality_config.get("quality_gates", {})
+        max_rejected_ratio = quality_gates.get("max_rejected_ratio")
+
+        if max_rejected_ratio is not None:
+            max_rejected_ratio = float(max_rejected_ratio)
+
+            if not 0 <= max_rejected_ratio <= 1:
+                raise ValueError("max_rejected_ratio must be between 0 and 1")
+
+            if rejected_ratio > max_rejected_ratio:
+                report["stages"]["data_quality"].update(
+                    {
+                        "status": "failed",
+                        "max_rejected_ratio": max_rejected_ratio,
+                    }
+                )
+
+                report["status"] = "failed"
+                report["failed_stage"] = "data_quality"
+                report["message"] = (
+                    "Data Quality gate failed: rejected rows ratio exceeds configured threshold."
+                )
+
+                report["duration_seconds"] = round(time.monotonic() - pipeline_started, 3)
+
+                return _finish_report(report, batch_processed_dir)
 
         cleaned_path = batch_processed_dir / "cleaned.parquet"
         if not cleaned_path.is_file():
