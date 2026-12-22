@@ -1,4 +1,3 @@
-
 import pandas as pd
 
 
@@ -63,8 +62,8 @@ def _duration_to_seconds(series: pd.Series) -> pd.Series:
 
 
 def _get_duration_stats(
-        df: pd.DataFrame,
-        column: str,
+    df: pd.DataFrame,
+    column: str,
 ) -> tuple[float | None, float | None]:
     """Возвращает среднее и медианное время в секундах."""
     if column not in df.columns:
@@ -103,22 +102,13 @@ def calculate_metrics(df: pd.DataFrame) -> dict:
     sla_col = "SLA просрочен (взятие в работу)"
 
     if sla_col in df.columns:
-        sla_values = (
-            df[sla_col]
-            .astype("string")
-            .str.strip()
-            .str.casefold()
-        )
+        sla_values = df[sla_col].astype("string").str.strip().str.casefold()
 
         known_sla = sla_values[sla_values.isin({"true", "false", "1", "0", "да", "нет"})]
 
         sla_violated = known_sla.isin({"true", "1", "да"})
 
-        sla_rate = (
-            sla_violated.sum() / len(known_sla) * 100
-            if not known_sla.empty
-            else 0.0
-        )
+        sla_rate = sla_violated.sum() / len(known_sla) * 100 if not known_sla.empty else 0.0
     else:
         sla_rate = 0.0
 

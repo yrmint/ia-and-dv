@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import pandas as pd
@@ -37,30 +36,22 @@ def load_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
     missing_columns = [col for col in required_columns if col not in df.columns]
 
     if missing_columns:
-        raise ValueError(
-            f"В датасете отсутствуют обязательные колонки: {missing_columns}"
-        )
+        raise ValueError(f"В датасете отсутствуют обязательные колонки: {missing_columns}")
 
     # Normalize incident type for dashboard display.
     if "Тип инцидента" in df.columns:
-        df["Тип инцидента"] = df["Тип инцидента"].str.replace(
-            "~~||~~", " / ", regex=False
-        )
+        df["Тип инцидента"] = df["Тип инцидента"].str.replace("~~||~~", " / ", regex=False)
 
     # Format work period.
     if "Период взятия в работу" in df.columns:
-        df["work_period"] = df["Период взятия в работу"].apply(
-            format_work_period
-        )
+        df["work_period"] = df["Период взятия в работу"].apply(format_work_period)
     else:
         df["work_period"] = None
 
     # Normalize incident count.
     if "Количество инцидентов" in df.columns:
         df["Количество инцидентов"] = (
-            pd.to_numeric(df["Количество инцидентов"], errors="coerce")
-            .fillna(0)
-            .astype(int)
+            pd.to_numeric(df["Количество инцидентов"], errors="coerce").fillna(0).astype(int)
         )
     else:
         df["Количество инцидентов"] = 0
@@ -89,9 +80,8 @@ def load_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
         df["description"] = df["description"].fillna(df["Алерт"])
 
     # Format creation date for display.
-    df["Создан"] = (
-        pd.to_datetime(df["Создан"], utc=True, errors="coerce")
-        .dt.strftime("%d.%m.%Y %H:%M:%S")
+    df["Создан"] = pd.to_datetime(df["Создан"], utc=True, errors="coerce").dt.strftime(
+        "%d.%m.%Y %H:%M:%S"
     )
 
     # Fill missing values in dashboard text fields.

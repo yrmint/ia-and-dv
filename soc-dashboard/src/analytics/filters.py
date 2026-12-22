@@ -1,4 +1,3 @@
-
 import pandas as pd
 
 
@@ -13,11 +12,11 @@ def _to_utc_timestamp(value) -> pd.Timestamp:
 
 
 def apply_filters(
-        df: pd.DataFrame,
-        date_from,
-        date_to,
-        verdicts: list[str] | None = None,
-        criticalities: list[str] | None = None,
+    df: pd.DataFrame,
+    date_from,
+    date_to,
+    verdicts: list[str] | None = None,
+    criticalities: list[str] | None = None,
 ) -> pd.DataFrame:
     result = df.copy()
 

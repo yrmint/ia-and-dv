@@ -14,8 +14,10 @@ def _resolve_processed_dir() -> Path:
     this setting at the shared PVC using SOC_PROCESSED_DIR=/app/data/processed.
     """
     configured = os.getenv("SOC_PROCESSED_DIR")
-    path = Path(configured).expanduser() if configured else (
-        PROJECT_ROOT / "dataops" / "storage" / "processed"
+    path = (
+        Path(configured).expanduser()
+        if configured
+        else (PROJECT_ROOT / "dataops" / "storage" / "processed")
     )
     if not path.is_absolute():
         path = PROJECT_ROOT / path
@@ -49,9 +51,7 @@ def resolve_soc_data_path() -> Path:
         pointer = json.loads(CURRENT_BATCH_PATH.read_text(encoding="utf-8"))
         relative_path = Path(pointer["cleaned_path"])
     except (KeyError, json.JSONDecodeError, TypeError) as error:
-        raise ValueError(
-            f"Invalid published dataset pointer: {CURRENT_BATCH_PATH}"
-        ) from error
+        raise ValueError(f"Invalid published dataset pointer: {CURRENT_BATCH_PATH}") from error
 
     if relative_path.is_absolute():
         raise ValueError("current.json cleaned_path must be relative to processed storage.")
