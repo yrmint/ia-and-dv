@@ -26,6 +26,7 @@ dev = [
     "jupyter-server>=2.21",
     "pytest>=9.1.1",
     "deptry>=0.25.1",
+    "python-openstackclient>=10.7.0",
 ]
 dev-model = [
     "mlflow>=3.16.0",
