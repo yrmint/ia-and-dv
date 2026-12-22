@@ -6,7 +6,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: soc.localhost
+    - host: soc.ia-and-dv.test
       http:
         paths:
           - path: /
@@ -17,7 +17,7 @@ spec:
                 port:
                   number: 80
 
-    - host: ml.localhost
+    - host: ml.ia-and-dv.test
       http:
         paths:
           - path: /
@@ -28,7 +28,7 @@ spec:
                 port:
                   number: 80
 
-    - host: shap.localhost
+    - host: shap.ia-and-dv.test
       http:
         paths:
           - path: /
