@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: soc
-          image: ia-and-dv/dashboard:dev
+          image: ghcr.io/yrmint/ia-and-dv:dev
           imagePullPolicy: Always
           args: ["soc"]
 
