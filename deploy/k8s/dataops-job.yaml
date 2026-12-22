@@ -18,7 +18,7 @@ spec:
       containers:
         - name: dataops-pipeline
           image: ia-and-dv/dashboard:dev
-          imagePullPolicy: Never
+          imagePullPolicy: Always
           command: ["uv", "run", "python", "-m", "dataops.pipeline"]
           args:
             - "--source"

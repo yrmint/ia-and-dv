@@ -16,7 +16,7 @@ spec:
       containers:
         - name: soc
           image: ia-and-dv/dashboard:dev
-          imagePullPolicy: Never
+          imagePullPolicy: Always
           args: ["soc"]
 
           ports:
