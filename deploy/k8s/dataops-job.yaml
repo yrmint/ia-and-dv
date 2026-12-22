@@ -17,7 +17,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: dataops-pipeline
-          image: ia-and-dv/dashboard:dev
+          image: ghcr.io/yrmint/ia-and-dv:dev
           imagePullPolicy: Always
           command: ["uv", "run", "python", "-m", "dataops.pipeline"]
           args:
