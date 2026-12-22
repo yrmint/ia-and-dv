@@ -27,7 +27,8 @@ spec:
           env:
             - name: PYTHONUNBUFFERED
               value: "1"
-
+            - name: SOC_PROCESSED_DIR
+              value: "/app/data/processed"
           volumeMounts:
             - name: project-data
               mountPath: /app/data
