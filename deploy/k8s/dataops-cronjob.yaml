@@ -1,0 +1,97 @@
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: dataops-pipeline
+  namespace: ia-and-dv
+  labels:
+    app: dataops-pipeline
+
+spec:
+  # Ежедневный запуск в 02:00 UTC
+  schedule: "0 2 * * *"
+  timeZone: "Etc/UTC"
+
+  # Не запускать новую задачу, пока предыдущая выполняется
+  concurrencyPolicy: Forbid
+
+  # Если кластер был недоступен более 30 минут после
+  # запланированного старта, пропустить этот запуск
+  startingDeadlineSeconds: 1800
+
+  # История запусков
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 14
+
+  suspend: false
+
+  jobTemplate:
+    metadata:
+      labels:
+        app: dataops-pipeline
+
+    spec:
+      # Пока не используем автоматический retry:
+      # каждый запуск создаёт новый batch_id.
+      backoffLimit: 0
+
+      activeDeadlineSeconds: 3600
+
+      template:
+        metadata:
+          labels:
+            app: dataops-pipeline
+
+        spec:
+          restartPolicy: Never
+
+          containers:
+            - name: dataops-pipeline
+
+              image: ghcr.io/yrmint/ia-and-dv:dev
+              imagePullPolicy: Always
+
+              command:
+                - uv
+                - run
+                - python
+                - -m
+                - dataops.pipeline
+
+              args:
+                - "--source"
+                - "/app/data/iavd_incidents_raw_target.parquet"
+
+                - "--raw-dir"
+                - "/app/data/raw"
+
+                - "--reports-dir"
+                - "/app/data/validation"
+
+                - "--processed-dir"
+                - "/app/data/processed"
+
+                - "--verbose"
+
+              env:
+                - name: PYTHONUNBUFFERED
+                  value: "1"
+
+              volumeMounts:
+                - name: project-data
+                  mountPath: /app/data
+                  readOnly: false
+
+              resources:
+                requests:
+                  cpu: 500m
+                  memory: 2Gi
+
+                limits:
+                  cpu: "2"
+                  memory: 6Gi
+
+          volumes:
+            - name: project-data
+              persistentVolumeClaim:
+                claimName: ia-and-dv-data
