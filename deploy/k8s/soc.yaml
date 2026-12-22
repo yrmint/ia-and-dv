@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
         - name: soc
-          image: ia-and-dv/dashboard:dev
-          imagePullPolicy: Never
+          image: ghcr.io/yrmint/ia-and-dv:dev
+          imagePullPolicy: Always
           args: ["soc"]
 
           ports:
@@ -55,10 +55,10 @@ spec:
           resources:
             requests:
               cpu: 200m
-              memory: 1Gi
-            limits:
-              cpu: "1"
               memory: 3Gi
+            limits:
+              cpu: "2"
+              memory: 5Gi
 
       volumes:
         - name: project-data

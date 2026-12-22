@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
         - name: shap
-          image: ia-and-dv/dashboard:dev
-          imagePullPolicy: Never
+          image: ghcr.io/yrmint/ia-and-dv:dev
+          imagePullPolicy: Always
           args: ["shap"]
 
           ports:
