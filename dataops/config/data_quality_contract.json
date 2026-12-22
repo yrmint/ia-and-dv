@@ -129,5 +129,8 @@
   "closed_phase_values": [
     "Закрыт"
   ],
-  "closed_phase_date_column": "Дата закрытия (факт)"
+  "closed_phase_date_column": "Дата закрытия (факт)",
+  "quality_gates": {
+    "max_rejected_ratio": 0.10
+  }
 }

@@ -31,7 +31,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
     end_date = data["registered_at"].max()
 
     data["period_start"] = start_date + (
-            (data["registered_at"] - start_date).dt.days // days
+        (data["registered_at"] - start_date).dt.days // days
     ) * pd.Timedelta(days=days)
 
     # Диапазон должен иметь ту же временную зону, что и period_start.
@@ -46,13 +46,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
     verdict_col = "Вердикт" if "Вердикт" in data.columns else "verdict"
 
     if verdict_col in data.columns:
-        verdict = (
-            data[verdict_col]
-            .fillna("")
-            .astype(str)
-            .str.strip()
-            .str.casefold()
-        )
+        verdict = data[verdict_col].fillna("").astype(str).str.strip().str.casefold()
     else:
         verdict = pd.Series("", index=data.index, dtype="object")
 
@@ -87,12 +81,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
     sla_col = "SLA просрочен (взятие в работу)"
 
     if sla_col in data.columns:
-        sla_values = (
-            data[sla_col]
-            .astype("string")
-            .str.strip()
-            .str.casefold()
-        )
+        sla_values = data[sla_col].astype("string").str.strip().str.casefold()
 
         sla_violated = sla_values.isin({"true", "1", "yes", "да"})
 
@@ -151,12 +140,8 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         )
     )
 
-    title_by_verdict = (
-        f"Количество инцидентов по вердиктам за каждые {days} дней"
-    )
-    title_incidents_sla = (
-        f"Инциденты и нарушения SLA за каждые {days} дней"
-    )
+    title_by_verdict = f"Количество инцидентов по вердиктам за каждые {days} дней"
+    title_incidents_sla = f"Инциденты и нарушения SLA за каждые {days} дней"
 
     fig.update_layout(
         title=title_by_verdict,
@@ -193,12 +178,8 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                             {
                                 "title": title_by_verdict,
                                 "barmode": "stack",
-                                "yaxis": {
-                                    "title": "Количество инцидентов"
-                                },
-                                "legend": {
-                                    "title": {"text": "Вердикт"}
-                                },
+                                "yaxis": {"title": "Количество инцидентов"},
+                                "legend": {"title": {"text": "Вердикт"}},
                             },
                         ],
                     },
@@ -243,11 +224,7 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
     data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
     data[verdict_col] = (
-        data[verdict_col]
-        .fillna("Не указано")
-        .astype(str)
-        .str.strip()
-        .str.casefold()
+        data[verdict_col].fillna("Не указано").astype(str).str.strip().str.casefold()
     )
 
     summary = (
@@ -353,11 +330,7 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
     data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
     data[criticality_col] = (
-        data[criticality_col]
-        .fillna("Отсутствует")
-        .astype(str)
-        .str.strip()
-        .str.casefold()
+        data[criticality_col].fillna("Отсутствует").astype(str).str.strip().str.casefold()
     )
 
     summary = (
