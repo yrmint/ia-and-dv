@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ia-and-dv-data
+  namespace: ia-and-dv
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: csi-cinder-sc-retain
+  resources:
+    requests:
+      storage: 20Gi

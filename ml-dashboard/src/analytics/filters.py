@@ -17,6 +17,8 @@ def apply_filters(
             utc=True,
         )
 
+        print(result["_dashboard_date"])
+
         if date_from is not None and date_from != "":
             start = pd.Timestamp(date_from)
 

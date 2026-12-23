@@ -3,3 +3,12 @@
 .venv/
 __pycache__/
 .ruff_cache/
+/dataops/storage/
+/dataops/data/
+
+# Terraform
+infra/openstack/.terraform/
+infra/openstack/*.tfstate
+infra/openstack/*.tfstate.*
+infra/openstack/*.tfvars
+infra/openstack/*.tfplan

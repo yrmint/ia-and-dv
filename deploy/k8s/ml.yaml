@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml
+  namespace: ia-and-dv
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ml
+  template:
+    metadata:
+      labels:
+        app: ml
+    spec:
+      containers:
+        - name: ml
+          image: ghcr.io/yrmint/ia-and-dv:dev
+          imagePullPolicy: Always
+          args: ["ml"]
+
+          ports:
+            - name: http
+              containerPort: 5002
+              protocol: TCP
+
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+
+          volumeMounts:
+            - name: project-data
+              mountPath: /app/data
+              readOnly: true
+
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+
+      volumes:
+        - name: project-data
+          persistentVolumeClaim:
+            claimName: ia-and-dv-data
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ml
+  namespace: ia-and-dv
+spec:
+  type: ClusterIP
+  selector:
+    app: ml
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

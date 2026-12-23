@@ -1,4 +1,3 @@
-
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -13,10 +12,14 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         raise ValueError("days must be either 7 or 30")
 
     data = df.copy()
+
+    # Единый тип дат: datetime64[ns, UTC].
     data["registered_at"] = pd.to_datetime(
         data["registered_at"],
         errors="coerce",
+        utc=True,
     )
+
     data = data.dropna(subset=["registered_at"])
 
     if data.empty:
@@ -31,16 +34,17 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         (data["registered_at"] - start_date).dt.days // days
     ) * pd.Timedelta(days=days)
 
-    data.groupby("period_start").size().reset_index(name="incidents")
-
+    # Диапазон должен иметь ту же временную зону, что и period_start.
     period_range = pd.date_range(
         start=start_date,
         end=end_date,
         freq=f"{days}D",
+        tz=start_date.tz,
     )
 
-    # Классифицируем вердикты. Неизвестные и пустые значения относятся к категории «Прочие».
+    # Классификация вердиктов.
     verdict_col = "Вердикт" if "Вердикт" in data.columns else "verdict"
+
     if verdict_col in data.columns:
         verdict = data[verdict_col].fillna("").astype(str).str.strip().str.casefold()
     else:
@@ -49,29 +53,38 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
     data["verdict_category"] = verdict.map(
         {
             "решён": "True Positive (TP)",
+            "решен": "True Positive (TP)",
             "false positive": "False Positive (FP)",
         }
     ).fillna("Прочие")
 
-    categories = ["True Positive (TP)", "False Positive (FP)", "Прочие"]
+    categories = [
+        "True Positive (TP)",
+        "False Positive (FP)",
+        "Прочие",
+    ]
+
     verdict_counts = (
         data.groupby(["period_start", "verdict_category"])
         .size()
         .unstack(fill_value=0)
-        .reindex(index=period_range, columns=categories, fill_value=0)
+        .reindex(
+            index=period_range,
+            columns=categories,
+            fill_value=0,
+        )
     )
 
-    total_counts = (
-        data.groupby("period_start")
-        .size()
-        .reindex(period_range, fill_value=0)
-    )
+    total_counts = data.groupby("period_start").size().reindex(period_range, fill_value=0)
 
-    # Считаем нарушения SLA как абсолютное количество инцидентов в периоде.
+    # Количество нарушений SLA.
     sla_col = "SLA просрочен (взятие в работу)"
+
     if sla_col in data.columns:
         sla_values = data[sla_col].astype("string").str.strip().str.casefold()
+
         sla_violated = sla_values.isin({"true", "1", "yes", "да"})
+
         sla_counts = (
             data.loc[sla_violated]
             .groupby("period_start")
@@ -82,6 +95,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
         sla_counts = pd.Series(0, index=period_range, dtype="int64")
 
     colors = get_plot_colors()
+
     category_colors = {
         "False Positive (FP)": colors["blue"],
         "True Positive (TP)": colors["green"],
@@ -90,7 +104,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
 
     fig = go.Figure()
 
-    # Режим 1: состав инцидентов по вердиктам (столбцы с накоплением).
+    # Режим 1: состав инцидентов по вердиктам.
     for category in categories:
         fig.add_trace(
             go.Bar(
@@ -99,13 +113,11 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 name=category,
                 marker_color=category_colors[category],
                 visible=True,
-                hovertemplate=(
-                    f"{category}: %{{y}}<extra></extra>"
-                ),
+                hovertemplate=(f"{category}: %{{y}}<extra></extra>"),
             )
         )
 
-    # Режим 2: общее число инцидентов и число нарушений SLA.
+    # Режим 2: общее число инцидентов и нарушения SLA.
     fig.add_trace(
         go.Bar(
             x=period_range,
@@ -113,12 +125,10 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             name="Все инциденты",
             marker_color=colors["default"],
             visible=False,
-            hovertemplate=(
-                "Начало периода: %{x|%d.%m.%Y}<br>"
-                "Все инциденты: %{y}<extra></extra>"
-            ),
+            hovertemplate=("Начало периода: %{x|%d.%m.%Y}<br>Все инциденты: %{y}<extra></extra>"),
         )
     )
+
     fig.add_trace(
         go.Bar(
             x=period_range,
@@ -126,10 +136,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
             name="Нарушения SLA",
             marker_color=colors["red"],
             visible=False,
-            hovertemplate=(
-                "Начало периода: %{x|%d.%m.%Y}<br>"
-                "Нарушения SLA: %{y}<extra></extra>"
-            ),
+            hovertemplate=("Начало периода: %{x|%d.%m.%Y}<br>Нарушения SLA: %{y}<extra></extra>"),
         )
     )
 
@@ -183,7 +190,7 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                             {"visible": [False, False, False, True, True]},
                             {
                                 "title": title_incidents_sla,
-                                "barmode": "group",
+                                "barmode": "overlay",
                                 "yaxis": {"title": "Количество инцидентов"},
                                 "legend": {"title": {"text": "Показатель"}},
                             },
@@ -192,7 +199,10 @@ def incidents_over_time(df: pd.DataFrame, days: int = 7):
                 ],
             }
         ],
-        margin={"t": 70},
+        height=265,
+        autosize=True,
+        font={"size": 11},
+        margin={"t": 58, "b": 42, "l": 55, "r": 20},
     )
 
     return fig
@@ -213,7 +223,9 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
 
     data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
-    data[verdict_col] = data[verdict_col].fillna("Не указано").astype(str)
+    data[verdict_col] = (
+        data[verdict_col].fillna("Не указано").astype(str).str.strip().str.casefold()
+    )
 
     summary = (
         data.groupby(type_col)
@@ -221,7 +233,7 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
             total=(verdict_col, "size"),
             false_positive=(
                 verdict_col,
-                lambda values: (values == "False Positive").sum(),
+                lambda values: (values == "false positive").sum(),
             ),
         )
         .reset_index()
@@ -291,7 +303,10 @@ def noisy_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Вердикт",
-        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
+        height=245,
+        autosize=True,
+        font={"size": 10},
+        margin={"l": left_margin, "r": 15, "t": 48, "b": 42},
     )
 
     fig.update_yaxes(automargin=True, tickfont={"size": 10})
@@ -314,7 +329,9 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
 
     data[type_col] = data[type_col].fillna("Не указано").astype(str)
 
-    data[criticality_col] = data[criticality_col].fillna("Отсутствует").astype(str)
+    data[criticality_col] = (
+        data[criticality_col].fillna("Отсутствует").astype(str).str.strip().str.casefold()
+    )
 
     summary = (
         data.groupby(type_col)
@@ -322,11 +339,11 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
             total=(criticality_col, "size"),
             critical=(
                 criticality_col,
-                lambda values: (values == "Критическая").sum(),
+                lambda values: (values == "критическая").sum(),
             ),
             high=(
                 criticality_col,
-                lambda values: (values == "Высокая").sum(),
+                lambda values: (values == "высокая").sum(),
             ),
         )
         .reset_index()
@@ -414,7 +431,10 @@ def critical_incident_types(df: pd.DataFrame, top_n: int = 10):
         xaxis_title="Количество карточек",
         yaxis_title=None,
         legend_title="Критичность",
-        margin={"l": left_margin, "r": 15, "t": 60, "b": 60},
+        height=245,
+        autosize=True,
+        font={"size": 10},
+        margin={"l": left_margin, "r": 15, "t": 48, "b": 42},
     )
     fig.update_yaxes(automargin=True, tickfont={"size": 10})
 
