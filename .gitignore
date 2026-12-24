@@ -12,3 +12,5 @@ infra/openstack/*.tfstate
 infra/openstack/*.tfstate.*
 infra/openstack/*.tfvars
 infra/openstack/*.tfplan
+
+kubeconfig-k3d.yaml
