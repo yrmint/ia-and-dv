@@ -180,7 +180,7 @@ kubectl wait --for=condition=Complete job/<job-name> -n ia-and-dv --timeout=3600
 
 ### 3.5. Развертывание CronJob и дашбордов
 
-Ежедневное задание описано в `deploy/k8s/dataops-cronjob.yaml`: `02:00 UTC`, `concurrencyPolicy: Forbid`, история 7 успешных и 14 неуспешных запусков, лимит выполнения 1 час. Планировщик Kubernetes создает Job по расписанию [17]. Применить:
+Ежедневное задание описано в `deploy/k8s/dataops-cronjob.yaml`: `02:00 UTC`, `concurrencyPolicy: Forbid`, история 7 успешных и 14 неуспешных запусков, лимит выполнения 1 час. Планировщик Kubernetes создает Job по расписанию. Применить:
 
 ```powershell
 kubectl apply -f deploy/k8s/dataops-cronjob.yaml
