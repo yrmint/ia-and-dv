@@ -14,3 +14,4 @@ infra/openstack/*.tfvars
 infra/openstack/*.tfplan
 
 kubeconfig-k3d.yaml
+k3s-dataops.yaml
